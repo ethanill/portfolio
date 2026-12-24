@@ -10,15 +10,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rammetto+One&family=Rubik:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Grenze+Gotisch:wght@800&display=swap">
 <style>
 /* One palette in both themes: the game always happens in daylight.
    milk plates, pine ink, flag red for the one thing to press, cheese for scores under par */
 :root{color-scheme:light;--milk:#fffef8;--ink:#12331f;--soft:#4d6a57;--red:#e23a2e;--deep:#a8231a;--cheese:#ffc934;--line:#d7e3d3;
-  --big:'Rammetto One','Arial Black',system-ui,sans-serif;--text:Rubik,system-ui,-apple-system,'Segoe UI',sans-serif}
+  --big:'Grenze Gotisch','Old English Text MT',Luminari,Georgia,serif;--text:Almendra,Luminari,Georgia,serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:linear-gradient(#3c9be0,#d9f0ee 48%,#7cc24a 48%,#4f9a3c);color:var(--ink);font:500 16px/1.4 var(--text);
+body{background:linear-gradient(#3c9be0,#d9f0ee 48%,#7cc24a 48%,#4f9a3c);color:var(--ink);font:500 18px/1.4 var(--text);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
@@ -30,9 +30,9 @@ p{margin:0}
 #view{display:block;touch-action:none}
 .layer{pointer-events:none}
 .layer button{pointer-events:auto}
-.press{min-height:56px;padding:0 28px;border-radius:18px;background:var(--red);color:#fff;font:400 20px/1 var(--big);box-shadow:0 5px 0 var(--deep);transition:transform .08s,box-shadow .08s}
+.press{min-height:56px;padding:0 28px;border-radius:18px;background:var(--red);color:#fff;font:400 26px/1 var(--big);box-shadow:0 5px 0 var(--deep);transition:transform .08s,box-shadow .08s}
 .press:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
-.press.quiet{background:var(--milk);color:var(--ink);box-shadow:0 5px 0 #b9cdb6;font:700 17px/1 var(--text)}
+.press.quiet{background:var(--milk);color:var(--ink);box-shadow:0 5px 0 #b9cdb6;font:700 19px/1 var(--text)}
 .press.quiet:active{box-shadow:0 1px 0 #b9cdb6}
 .plate{background:var(--milk);border-radius:16px;box-shadow:0 3px 0 rgba(18,51,31,.28)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -46,40 +46,41 @@ p{margin:0}
 #hud{padding:12px}
 #hud .top{display:flex;gap:8px;align-items:flex-start}
 #hole{padding:9px 14px 8px;line-height:1.15;white-space:nowrap}
-#hole b{display:block;font:400 17px/1.1 var(--big)}
-#hole span{font-size:14px;color:var(--soft)}
+#hole b{display:block;font:400 22px/1.1 var(--big)}
+#hole span{font:400 17px/1.1 var(--big);color:var(--soft)}
 #hud .tally{padding:7px 12px 6px;text-align:center;line-height:1.1;min-width:62px}
-#hud .tally b{display:block;font:400 22px/1.1 var(--big)}
-#hud .tally span{font-size:13px;color:var(--soft)}
+#hud .tally b{display:block;font:400 29px/1.1 var(--big)}
+#hud .tally span{font-size:15px;color:var(--soft)}
 #hud .gap{flex:1}
-#wind{position:absolute;left:12px;top:76px;white-space:nowrap;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+#wind{position:absolute;left:12px;top:76px;white-space:nowrap;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:16px;min-height:44px}
+#wind span{font:400 19px/1 var(--big)}
 #wind small{font-size:inherit}
 #wind svg{width:26px;height:26px;transition:transform .2s}
-#hud .pop{position:absolute;transform:translate(-50%,-50%);font:400 30px/1 var(--big);color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);animation:rise 1.25s cubic-bezier(.2,.8,.4,1) forwards}
+#hud .pop{position:absolute;transform:translate(-50%,-50%);font:400 39px/1 var(--big);color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);animation:rise 1.25s cubic-bezier(.2,.8,.4,1) forwards}
 #hud .pop.gold{color:var(--cheese);font-size:42px}
 @keyframes rise{0%{transform:translate(-50%,-20%) scale(.4)}18%{transform:translate(-50%,-70%) scale(1.15)}70%{opacity:1}100%{transform:translate(-50%,-270%);opacity:0}}
 #hud .icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
 #hud .icon svg,#title .icon svg{width:24px;height:24px}
-#pin{position:absolute;left:0;top:0;padding:3px 10px 4px;font:700 15px/1.2 var(--text);border-radius:10px;white-space:nowrap;will-change:transform}
+#pin{position:absolute;left:0;top:0;padding:3px 10px 4px;font:400 20px/1.15 var(--big);border-radius:10px;white-space:nowrap;will-change:transform}
 #pin::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--milk);border-bottom:0}
 #meter{position:absolute;right:14px;bottom:104px;width:30px;height:min(34vh,250px);padding:4px;border-radius:15px}
 #meter .tube{position:relative;height:100%;border-radius:11px;background:linear-gradient(#f6c7bf 12%,#dcebd6 12%);overflow:hidden}
 #meter .fill{position:absolute;inset:auto 0 0;height:100%;background:linear-gradient(var(--red),var(--cheese) 45%,#6cb542);transform-origin:bottom;transform:scaleY(0)}
 #meter .goal{position:absolute;right:24px;bottom:0;width:34px;height:26px;margin-bottom:-2px;color:var(--red)}
 #meter .goal svg{width:34px;height:26px}
-#reach{position:absolute;right:52px;bottom:104px;padding:6px 12px;font:400 20px/1.1 var(--big);white-space:nowrap}
+#reach{position:absolute;right:52px;bottom:104px;padding:6px 12px;font:400 26px/1.1 var(--big);white-space:nowrap}
 #clubs{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:6px;padding:6px;max-width:430px;margin:auto}
 #clubs button{flex:1;min-height:52px;border-radius:12px;font-weight:700;line-height:1.15}
-#clubs small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+#clubs small{display:block;font:400 17px/1.1 var(--big);color:var(--soft)}
 #clubs button[aria-checked=true]{background:var(--ink);color:#fff}
 #clubs button[aria-checked=true] small{color:#cfe3c9}
-#armToggle{position:absolute;left:12px;bottom:104px;min-height:44px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+#armToggle{position:absolute;left:12px;bottom:104px;min-height:44px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
 #armToggle svg{width:26px;height:26px}
-#grip{position:absolute;left:50%;bottom:106px;width:126px;height:126px;margin-left:-63px;padding:0 10px;border-radius:50%;touch-action:none;font-size:19px;line-height:1.15}
-#hint{position:absolute;left:0;right:0;bottom:158px;display:grid;justify-items:center;gap:10px;font-weight:700;font-size:17px;color:#fff;text-shadow:0 2px 0 var(--ink),1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 -1.5px 0 var(--ink),1px 1px 0 var(--ink),-1px 1px 0 var(--ink);text-align:center;padding:0 64px}
+#grip{position:absolute;left:50%;bottom:106px;width:126px;height:126px;margin-left:-63px;padding:0 10px;border-radius:50%;touch-action:none;font-size:21px;line-height:1.15}
+#hint{position:absolute;left:0;right:0;bottom:158px;display:grid;justify-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-shadow:0 2px 0 var(--ink),1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 -1.5px 0 var(--ink),1px 1px 0 var(--ink),-1px 1px 0 var(--ink);text-align:center;padding:0 64px}
 #hint i{width:46px;height:46px;border-radius:50%;background:rgba(255,254,248,.9);box-shadow:0 3px 0 rgba(18,51,31,.3);animation:pull 1.9s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes pull{0%,12%{transform:translateY(-120px)}62%,76%{transform:translateY(0);opacity:1}86%{transform:translateY(0) scale(1.35);opacity:0}100%{transform:translateY(-120px);opacity:0}}
-#bubble{position:absolute;left:12px;right:12px;top:82px;display:flex;gap:10px;align-items:center;max-width:430px;margin:auto;padding:8px 16px 8px 8px;font-size:17px;line-height:1.25;opacity:0;transform:translateY(-14px) scale(.96);transition:.22s}
+#bubble{position:absolute;left:12px;right:12px;top:82px;display:flex;gap:10px;align-items:center;max-width:430px;margin:auto;padding:8px 16px 8px 8px;font-size:19px;line-height:1.25;opacity:0;transform:translateY(-14px) scale(.96);transition:.22s}
 #bubble.on{opacity:1;transform:none}
 #bubble svg{width:56px;height:56px;flex:none}
 #bubble .hats>*{display:none}
@@ -91,14 +92,14 @@ p{margin:0}
 #bubble[data-hat=helm] [data-is=helm],
 #bubble[data-hat=bobble] [data-is=bobble],
 #bubble[data-hat=druid] [data-is=druid]{display:block}
-#shout{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(40px,14vw,84px)/1 var(--big);color:#fff;opacity:0;padding:0 8px;
+#shout{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(54px,19vw,112px)/.92 var(--big);color:#fff;opacity:0;padding:0 8px;
   text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),0 9px 0 rgba(18,51,31,.35)}
-#shout.long{font-size:clamp(34px,11vw,66px)}
-#shout small{display:block;white-space:pre-line;text-wrap:balance;padding:0 18px;font:700 19px/1.3 var(--text);margin-top:12px;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+#shout.long{font-size:clamp(48px,15.5vw,92px)}
+#shout small{display:block;white-space:pre-line;text-wrap:balance;padding:0 18px;font:700 21px/1.3 var(--text);margin-top:12px;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
 #shout.on{opacity:1;animation:pop .45s cubic-bezier(.2,1.7,.4,1)}
 @keyframes pop{0%{transform:scale(.3) rotate(-9deg)}100%{transform:none}}
-@media (max-width:374px){#hud{padding:8px}#hud .top{gap:5px}#hole,#hud .tally{padding-left:8px;padding-right:8px}#hud .tally{min-width:52px}#hud .tally b{font-size:18px}#hole b{font-size:15px}#wind{padding:4px 7px;gap:3px}#wind svg{width:20px;height:20px}#hud .icon{width:40px}#wind small{display:none}}
-@media (max-height:520px) and (orientation:landscape){#meter,#armToggle{bottom:16px}#meter{height:56vh}#wind{top:70px}#reach{bottom:92px}#grip{bottom:86px;left:auto;right:150px;width:112px;height:112px;font-size:18px}#clubs{left:auto;right:56px;width:320px;margin:0;bottom:12px}#bubble{top:66px}#hint{bottom:92px;left:auto;width:330px;right:56px;padding:0}#hint i{display:none}}
+@media (max-width:374px){#card .press,#prize .press{min-height:50px}#hud{padding:8px}#hud .top{gap:5px}#hole,#hud .tally{padding-left:8px;padding-right:8px}#hud .tally{min-width:52px}#hud .tally b{font-size:20px}#hole b{font-size:17px}#wind{padding:4px 7px;gap:3px}#wind svg{width:20px;height:20px}#hud .icon{width:40px}#wind small{display:none}}
+@media (max-height:520px) and (orientation:landscape){#meter,#armToggle{bottom:16px}#meter{height:56vh}#wind{top:70px}#reach{bottom:92px}#grip{bottom:86px;left:auto;right:150px;width:112px;height:112px;font-size:20px}#clubs{left:auto;right:56px;width:320px;margin:0;bottom:12px}#bubble{top:66px}#hint{bottom:92px;left:auto;width:330px;right:56px;padding:0}#hint i{display:none}}
 </style>
 <div class="layer" id="hud" hidden>
   <div class="top">
@@ -131,17 +132,18 @@ p{margin:0}
 
 <style>
 #title{display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(5vh,20px) 14px 16px}
-#title h1{font-size:clamp(46px,17vw,100px);line-height:.92;color:#fff;
+#title h1{font-size:clamp(56px,min(26vw,17vh),150px);line-height:.78;color:#fff;
   text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 11px 0 rgba(18,51,31,.3)}
-#title h1 span{display:block;font-size:.56em;margin-top:.16em}
-#title .sponsor{padding:7px 14px;border-radius:12px;background:var(--cheese);color:var(--ink);font-size:13px;line-height:1.3;text-shadow:none;transform:rotate(-1deg);box-shadow:0 3px 0 rgba(18,51,31,.28);max-width:300px;text-wrap:balance}
+#title h1 span{display:block;font-size:.5em;margin-top:.24em}
+#title .sponsor{padding:7px 14px;border-radius:12px;background:var(--cheese);color:var(--ink);font-size:15px;line-height:1.3;text-shadow:none;transform:rotate(-1deg);box-shadow:0 3px 0 rgba(18,51,31,.28);max-width:300px;text-wrap:balance}
 #title .foot{margin-top:auto;display:grid;gap:12px;justify-items:center;width:100%}
 #title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-#title .press{min-width:min(270px,78vw);min-height:64px;font-size:25px}
-#title .press.quiet{min-width:0;min-height:50px;font-size:17px;padding:0 20px}
+#title .press{min-width:min(270px,78vw);min-height:64px;font-size:34px}
+#title .press.quiet{min-width:0;min-height:50px;font-size:19px;padding:0 20px}
 #title .icon{padding:0 14px!important;display:grid;place-items:center}
 #title p{font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink),1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 -1.5px 0 var(--ink),1px 1px 0 var(--ink),-1px 1px 0 var(--ink)}
-@media (max-height:520px) and (orientation:landscape){#title{width:54%;padding:16px 10px 16px 22px}#title h1{font-size:min(8.2vw,60px)}#title .press{min-height:56px}#title .press.quiet{padding:0 12px;font-size:15px;min-height:44px}#title .foot{gap:8px}}
+@media (max-width:374px){#title .press.quiet{padding:0 13px;font-size:17px}#title .press.icon{padding:0 10px!important}#title .sponsor{font-size:14px;padding:5px 12px}}
+@media (max-height:520px) and (orientation:landscape){#title{width:54%;padding:16px 10px 16px 22px}#title h1{font-size:min(12.5vw,92px)}#title .press{min-height:56px}#title .press.quiet{padding:0 12px;font-size:17px;min-height:44px}#title .foot{gap:8px}}
 </style>
 <section class="layer" id="title">
   <h1>TopGoat<span>Cornwall</span></h1>
@@ -161,27 +163,27 @@ p{margin:0}
 <style>
 .sheet{display:grid;place-items:center;padding:14px;background:rgba(18,51,31,.42);pointer-events:auto}
 .sheet>div{width:100%;max-width:420px;max-height:100%;overflow:auto;padding:20px;border-radius:24px;text-align:center;touch-action:pan-y}
-.sheet h2{font-size:32px}
+.sheet h2{font-size:42px;line-height:.95}
 .sheet .press{width:100%;margin-top:14px}
 .sheet .press.quiet{background:#e3eede}
-#card .note{margin:8px 0 2px;font-size:17px;line-height:1.35}
-#card .who{margin:0 0 14px;font-size:14px;color:var(--soft)}
-#card .boxes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+#card .note{margin:8px 0 2px;font-size:19px;line-height:1.35}
+#card .who{margin:0 0 14px;font-size:16px;color:var(--soft)}
+#card .boxes{font-family:var(--big);display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
 #card .boxes div{padding:5px 0;border-left:1px solid var(--line)}
 #card .boxes div:nth-child(9n+1){border-left:0}
-#card .boxes .h{background:var(--ink);color:#fff;font-size:14px;border-color:#35573f}
-#card .boxes .p{font-size:14px;color:var(--soft)}
-#card .boxes .s{font:400 19px/1.5 var(--big);border-top:1px solid var(--line)}
+#card .boxes .h{background:var(--ink);color:#fff;font-size:16px;border-color:#35573f}
+#card .boxes .p{font-size:16px;color:var(--soft)}
+#card .boxes .s{font:400 25px/1.5 var(--big);border-top:1px solid var(--line)}
 #card .boxes .s.under{background:var(--cheese)}
 #card .boxes .s.over{color:var(--red)}
-#card .boxes .g{font-size:13px;padding:4px 0;border-top:1px solid var(--line);background:#eef5ea}
-#card .key{margin-top:5px;font-size:13px;color:var(--soft)}
-#card .advert{margin-top:12px;font-size:13px;line-height:1.35;color:var(--soft)}
+#card .boxes .g{font-size:17px;padding:4px 0;border-top:1px solid var(--line);background:#eef5ea}
+#card .key{margin-top:5px;font-size:15px;color:var(--soft)}
+#card .advert{margin-top:12px;font-size:15px;line-height:1.35;color:var(--soft)}
 #card .sum{display:flex;justify-content:center;gap:28px;margin-top:14px}
-#card .sum b{display:block;font:400 34px/1.1 var(--big)}
-#card .sum span{font-size:14px;color:var(--soft)}
+#card .sum b{display:block;font:400 44px/1.1 var(--big)}
+#card .sum span{font-size:16px;color:var(--soft)}
 #code svg{display:block;width:min(100%,264px);margin:14px auto 10px;border-radius:12px}
-#share a{overflow-wrap:anywhere;color:var(--ink);font-size:14px;user-select:text;-webkit-user-select:text;pointer-events:auto}
+#share a{overflow-wrap:anywhere;color:var(--ink);font-size:16px;user-select:text;-webkit-user-select:text;pointer-events:auto}
 </style>
 <section class="layer sheet" id="card" hidden><div class="plate"><h2></h2><p class="note"></p><p class="who">Regional Goat Manager, to nobody in particular</p><div class="boxes"></div><p class="key">Hole, par, strokes, goat points</p><div class="sum"></div><button class="press" id="next">Next hole</button><button class="press quiet" id="copy" hidden>Copy score</button><p class="advert"></p></div></section>
 <style>
@@ -189,11 +191,11 @@ p{margin:0}
 #prize>div{padding:0;background:none;box-shadow:none;overflow:visible}
 #prize .ticket{position:relative;padding:22px 24px 20px;background:var(--cheese);border-radius:20px;transform:rotate(-1.5deg);
   -webkit-mask:radial-gradient(circle 19px at 100% 14%,#0000 97%,#000) 0 0/100% 100%,radial-gradient(circle 24px at calc(100% - 12px) 0,#0000 97%,#000) 0 0/100% 100%,radial-gradient(circle 17px at calc(100% - 46px) 0,#0000 97%,#000) 0 0/100% 100%;-webkit-mask-composite:source-in,source-in;mask-composite:intersect}
-#prize h2{font-size:28px;padding-right:34px;text-align:left}
+#prize h2{font-size:38px;padding-right:34px;text-align:left}
 #prize .what{margin:14px 0 0;padding:16px;border-radius:14px;background:var(--milk);text-align:center}
-#prize .what b{display:block;font:400 25px/1.15 var(--big);text-wrap:balance}
-#prize .what span{display:block;margin-top:8px;font-size:16px;line-height:1.4;text-wrap:balance}
-#prize ul{margin:14px 0 0;padding-left:18px;text-align:left;font-size:15px;line-height:1.4}
+#prize .what b{display:block;font:400 32px/1.15 var(--big);text-wrap:balance}
+#prize .what span{display:block;margin-top:8px;font-size:18px;line-height:1.4;text-wrap:balance}
+#prize ul{margin:14px 0 0;padding-left:18px;text-align:left;font-size:17px;line-height:1.4}
 #prize li+li{margin-top:5px}
 </style>
 <section class="layer sheet" id="prize" hidden><div><div class="ticket"><h2>First prize. There is no second prize.</h2><div class="what"><b>One Topgolf senior membership, Watford</b><span>Worth £18. For golfers aged 60 and over. Clubs included, with the ends on.</span></div><ul><li>To claim, see whoever sent you this game. They know what they promised.</li><li>Watford is about five hours up the A30, dreckly.</li><li>Not a voucher, so don’t wave it at Topgolf. They’re not involved either.</li><li>Corner eaten by management.</li></ul></div><button class="press" id="prizeDone">Play again</button></div></section>
@@ -1036,8 +1038,8 @@ function signTexture(text) {
   g.fillStyle = '#9b6a3f'; g.fillRect(0, 0, 512, 300); g.fillStyle = '#8a5a33'; for (let i = 0; i < 4; i++) g.fillRect(0, 72 * i + 70, 512, 4);
   g.fillStyle = '#fffef8'; g.beginPath(); g.moveTo(34, 16); g.arcTo(496, 16, 496, 284, 18); g.arcTo(496, 284, 16, 284, 18); g.arcTo(16, 284, 16, 16, 18); g.arcTo(16, 16, 496, 16, 18); g.fill();
   g.fillStyle = '#12331f'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let size = 74; size > 30; size -= 4) {
-    g.font = `700 ${size}px Rubik, system-ui, sans-serif`; const lines = []; let line = '';
+  for (let size = 86; size > 34; size -= 4) {
+    g.font = `700 ${size}px Almendra, Luminari, Georgia, serif`; const lines = []; let line = '';
     for (const w of text.split(' ')) { const next = line ? line + ' ' + w : w; if (g.measureText(next).width > 430 && line) { lines.push(line); line = w; } else line = next; } lines.push(line);
     if (lines.length * size * 1.1 < 240 && lines.every(l => g.measureText(l).width <= 440)) { lines.forEach((l, i) => g.fillText(l, 256, 152 + (i - (lines.length - 1) / 2) * size * 1.1)); break; }
   }
@@ -1672,8 +1674,9 @@ document.addEventListener('visibilitychange', () => { then = 0; if (!document.hi
 $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; $('hud').hidden = true; $('title').hidden = false; $('start').hidden = $('extras').hidden = true; $('status').textContent = 'Your phone needed its graphics back. Reload to carry on from this hole.'; });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault());
 
+/* the signs are painted once, so give the lettering a moment to arrive */
+await Promise.race([Promise.all(['700 40px Almendra', '800 40px "Grenze Gotisch"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
 paintMute(); setLevel(0); title(); requestAnimationFrame(frame); window.claude?.hot?.snapshot?.(() => store);
-document.fonts?.load('700 40px Rubik').catch(() => {});
 window.topGoat = { sound, scorecard, powerFor, play, golfer, herd, arm, swing, store, clock, world, lens, advance, renderer, scene, camera, stop() { running = false; }, start() { running = true; then = 0; requestAnimationFrame(frame); } };   // for tinkering in the console
 </script>
 </body>
