@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Old Goat Golf Club</title>
+<meta name="claude:search" content="A cartoon 3D golf game for phones. You are a 60-year-old man with short black hair on an alpine course run entirely by goats. On the first swing of every hole the head of the club flies off, a goat eats the ball, and you finish the hole by knocking the club head into the cup. Nine holes, one-thumb pull-and-release swing, scorecard. Also called goat golf, mini golf, funny golf simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#3c9be0">
+<meta name="description" content="Nine holes of golf on a course run by goats. Your club will break.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rammetto+One&family=Rubik:wght@500;700&display=swap">
+<style>
+/* One palette in both themes: the game always happens in daylight.
+   milk plates, pine ink, flag red for the one thing to press, cheese for scores under par */
+:root{color-scheme:light;--milk:#fffef8;--ink:#12331f;--soft:#4d6a57;--red:#e23a2e;--deep:#a8231a;--cheese:#ffc934;--line:#d7e3d3;
+  --big:'Rammetto One','Arial Black',system-ui,sans-serif;--text:Rubik,system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(#3c9be0,#d9f0ee 48%,#7cc24a 48%,#4f9a3c);color:var(--ink);font:500 16px/1.4 var(--text);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--cheese);outline-offset:3px}
+h1,h2,.num{font-family:var(--big);font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+#game{position:fixed;inset:0;height:100%;height:100dvh}
+#view,.layer{position:absolute;inset:0;width:100%;height:100%}
+#view{display:block;touch-action:none}
+.layer{pointer-events:none}
+.layer button{pointer-events:auto}
+.press{min-height:56px;padding:0 28px;border-radius:18px;background:var(--red);color:#fff;font:400 20px/1 var(--big);box-shadow:0 5px 0 var(--deep);transition:transform .08s,box-shadow .08s}
+.press:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.press.quiet{background:var(--milk);color:var(--ink);box-shadow:0 5px 0 #b9cdb6;font:700 17px/1 var(--text)}
+.press.quiet:active{box-shadow:0 1px 0 #b9cdb6}
+.plate{background:var(--milk);border-radius:16px;box-shadow:0 3px 0 rgba(18,51,31,.28)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="game">
+<canvas id="view" aria-label="Golf course. Pull down and release to swing."></canvas>
+
+<style>
+#hud{padding:12px}
+#hud .top{display:flex;gap:8px;align-items:flex-start}
+#hole{padding:9px 14px 8px;line-height:1.15;white-space:nowrap}
+#hole b{display:block;font:400 17px/1.1 var(--big)}
+#hole span{font-size:14px;color:var(--soft)}
+#shotsTaken{padding:7px 14px 6px;text-align:center;line-height:1.1}
+#shotsTaken b{display:block;font:400 22px/1.1 var(--big)}
+#shotsTaken span{font-size:13px;color:var(--soft)}
+#hud .gap{flex:1}
+#wind{white-space:nowrap;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+#wind small{font-size:inherit}
+#wind svg{width:26px;height:26px;transition:transform .2s}
+#hud .icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
+#hud .icon svg,#title .icon svg{width:24px;height:24px}
+#pin{position:absolute;left:0;top:0;padding:3px 10px 4px;font:700 15px/1.2 var(--text);border-radius:10px;white-space:nowrap;will-change:transform}
+#pin::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--milk);border-bottom:0}
+#meter{position:absolute;right:14px;bottom:104px;width:30px;height:min(34vh,250px);padding:4px;border-radius:15px}
+#meter .tube{position:relative;height:100%;border-radius:11px;background:linear-gradient(#f6c7bf 12%,#dcebd6 12%);overflow:hidden}
+#meter .fill{position:absolute;inset:auto 0 0;height:100%;background:linear-gradient(var(--red),var(--cheese) 45%,#6cb542);transform-origin:bottom;transform:scaleY(0)}
+#meter .goal{position:absolute;right:24px;bottom:0;width:34px;height:26px;margin-bottom:-2px;color:var(--red)}
+#meter .goal svg{width:34px;height:26px}
+#reach{position:absolute;right:52px;bottom:104px;padding:6px 12px;font:400 20px/1.1 var(--big);white-space:nowrap}
+#clubs{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:6px;padding:6px;max-width:430px;margin:auto}
+#clubs button{flex:1;min-height:52px;border-radius:12px;font-weight:700;line-height:1.15}
+#clubs small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+#clubs button[aria-checked=true]{background:var(--ink);color:#fff}
+#clubs button[aria-checked=true] small{color:#cfe3c9}
+#armToggle{position:absolute;left:12px;bottom:104px;min-height:44px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+#armToggle svg{width:26px;height:26px}
+#grip{position:absolute;left:50%;bottom:106px;width:126px;height:126px;margin-left:-63px;padding:0 10px;border-radius:50%;touch-action:none;font-size:19px;line-height:1.15}
+#hint{position:absolute;left:0;right:0;bottom:158px;display:grid;justify-items:center;gap:10px;font-weight:700;font-size:17px;color:#fff;text-shadow:0 2px 0 rgba(18,51,31,.55),0 0 10px rgba(18,51,31,.5);text-align:center;padding:0 64px}
+#hint i{width:46px;height:46px;border-radius:50%;background:rgba(255,254,248,.9);box-shadow:0 3px 0 rgba(18,51,31,.3);animation:pull 1.9s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes pull{0%,12%{transform:translateY(-120px)}62%,76%{transform:translateY(0);opacity:1}86%{transform:translateY(0) scale(1.35);opacity:0}100%{transform:translateY(-120px);opacity:0}}
+#bubble{position:absolute;left:12px;right:12px;top:82px;display:flex;gap:10px;align-items:center;max-width:430px;margin:auto;padding:8px 16px 8px 8px;font-size:17px;line-height:1.25;opacity:0;transform:translateY(-14px) scale(.96);transition:.22s}
+#bubble.on{opacity:1;transform:none}
+#bubble svg{width:52px;height:52px;flex:none}
+#shout{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(40px,14vw,84px)/1 var(--big);color:#fff;opacity:0;padding:0 8px;
+  text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),0 9px 0 rgba(18,51,31,.35)}
+#shout small{display:block;font:700 19px/1.3 var(--text);margin-top:12px;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+#shout.on{opacity:1;animation:pop .45s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotate(-9deg)}100%{transform:none}}
+@media (max-width:374px){#hud{padding:8px}#hud .top{gap:5px}#hole,#shotsTaken{padding-left:9px;padding-right:9px}#hole b{font-size:15px}#wind{padding:4px 7px;gap:3px}#wind svg{width:20px;height:20px}#hud .icon{width:40px}#wind small{display:none}}
+@media (max-height:520px) and (orientation:landscape){#meter,#armToggle{bottom:16px}#meter{height:56vh}#reach{bottom:92px}#grip{bottom:86px;left:auto;right:150px;width:112px;height:112px;font-size:18px}#clubs{left:auto;right:56px;width:320px;margin:0;bottom:12px}#bubble{top:66px}#hint{bottom:92px;left:auto;width:330px;right:56px;padding:0}#hint i{display:none}}
+</style>
+<div class="layer" id="hud" hidden>
+  <div class="top">
+    <div class="plate" id="hole"><b></b><span></span></div>
+    <div class="plate" id="shotsTaken"><b class="num">0</b><span>strokes</span></div>
+    <div class="gap"></div>
+    <div class="plate" id="wind"><svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M5 11l7-7 7 7"/></svg><span></span></div>
+    <button class="plate icon" id="mute" aria-label="Sound"></button>
+    <button class="plate icon" id="leave" aria-label="Leave the round"><svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="plate" id="pin"></div>
+  <div class="plate" id="meter"><div class="tube"><div class="fill"></div></div><div class="goal"><svg viewBox="0 0 34 26"><path d="M31 2v22" stroke="#12331f" stroke-width="3" stroke-linecap="round"/><path d="M30 2L6 8.5l24 6.500z" fill="#e23a2e"/></svg></div></div>
+  <div class="plate" id="reach" hidden></div>
+  <div id="hint"><i></i><span></span></div>
+  <button class="press" id="grip" hidden><span>Hold to swing</span></button>
+  <button class="plate" id="armToggle" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="4" width="8" height="14" rx="2" transform="rotate(18 12 11)"/><path d="M3 9c-.8 2.5-.8 5 0 7.500M21 6c.9 2.5.9 5.500 0 8"/></svg><span>Use arm</span></button>
+  <div class="plate" id="clubs" role="radiogroup" aria-label="Shot"></div>
+  <div class="plate" id="bubble" role="status"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#8fd0f0"/><path d="M19 22C13 14 14 7 20 4c-1 7 2 11 6 14zM41 22c6-8 5-15-1-18 1 7-2 11-6 14z" fill="#8a7a63"/><path d="M4 26c6-3 11-2 15 2l-2 5C11 34 6 32 4 26zM56 26c-6-3-11-2-15 2l2 5c6 1 11-1 13-7z" fill="#d9cdb8"/><path d="M18 24c2-9 22-9 24 0 1 7-3 12-4 18-1 5-4 8-8 8s-7-3-8-8c-1-6-5-11-4-18z" fill="#fffaf0"/><path d="M27 49h6l-3 10z" fill="#d9cdb8"/><g fill="#ffd34d"><ellipse cx="23.500" cy="27" rx="4" ry="3.600"/><ellipse cx="36.500" cy="27" rx="4" ry="3.600"/></g><path d="M21 27h5M34 27h5" stroke="#1d1a17" stroke-width="2.600" stroke-linecap="round"/><path d="M26 41c2 2 6 2 8 0M30 38v3" stroke="#7b4b45" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="37" rx="4" ry="2.200" fill="#c98078"/></svg><p></p></div>
+  <div id="shout"></div>
+</div>
+
+<style>
+#title{display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(5vh,20px) 16px 26px}
+#title h1{font-size:clamp(46px,16.5vw,96px);line-height:.92;color:#fff;
+  text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 11px 0 rgba(18,51,31,.3)}
+#title h1 span{display:block;font-size:.56em;margin-top:.16em}
+#title .foot{margin-top:auto;display:grid;gap:12px;justify-items:center;width:100%}
+#title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#title .press{min-width:min(270px,78vw);min-height:64px;font-size:25px}
+#title .press.quiet{min-width:0;min-height:50px;font-size:17px;padding:0 20px}
+#title .icon{padding:0 14px!important;display:grid;place-items:center}
+#title p{font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(18,51,31,.6),0 0 8px rgba(18,51,31,.4)}
+@media (max-height:520px) and (orientation:landscape){#title{width:54%;padding:16px 10px 16px 22px}#title h1{font-size:min(8.2vw,60px)}#title .press{min-height:56px}#title .press.quiet{padding:0 14px;font-size:15px;min-height:46px}}
+</style>
+<section class="layer" id="title">
+  <h1>Old Goat<span>Golf Club</span></h1>
+  <div class="foot">
+    <p id="status">Waking the goats…</p>
+    <button class="press" id="start" hidden>Tee off</button>
+    <div class="row" id="extras" hidden>
+      <button class="press quiet" id="again" hidden>New round</button>
+      <button class="press quiet" id="armTitle" hidden>Swing with your arm</button>
+      <button class="press quiet" id="invite">Share with QR</button>
+      <button class="press quiet icon" id="mute2" aria-label="Sound"></button>
+    </div>
+  </div>
+</section>
+
+<style>
+.sheet{display:grid;place-items:center;padding:14px;background:rgba(18,51,31,.42);pointer-events:auto}
+.sheet>div{width:100%;max-width:420px;max-height:100%;overflow:auto;padding:20px;border-radius:24px;text-align:center;touch-action:pan-y}
+.sheet h2{font-size:32px}
+.sheet .press{width:100%;margin-top:14px}
+.sheet .press.quiet{background:#e3eede}
+#card .note{margin:6px 0 14px;font-size:17px;color:var(--soft)}
+#card .boxes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+#card .boxes div{padding:5px 0;border-left:1px solid var(--line)}
+#card .boxes div:nth-child(9n+1){border-left:0}
+#card .boxes .h{background:var(--ink);color:#fff;font-size:14px;border-color:#35573f}
+#card .boxes .p{font-size:14px;color:var(--soft)}
+#card .boxes .s{font:400 19px/1.5 var(--big);border-top:1px solid var(--line)}
+#card .boxes .s.under{background:var(--cheese)}
+#card .boxes .s.over{color:var(--red)}
+#card .sum{display:flex;justify-content:center;gap:28px;margin-top:14px}
+#card .sum b{display:block;font:400 34px/1.1 var(--big)}
+#card .sum span{font-size:14px;color:var(--soft)}
+#code svg{display:block;width:min(100%,264px);margin:14px auto 10px;border-radius:12px}
+#share a{overflow-wrap:anywhere;color:var(--ink);font-size:14px;user-select:text;-webkit-user-select:text;pointer-events:auto}
+</style>
+<section class="layer sheet" id="card" hidden><div class="plate"><h2></h2><p class="note"></p><div class="boxes"></div><div class="sum"></div><button class="press" id="next">Next hole</button><button class="press quiet" id="copy" hidden>Copy score</button></div></section>
+<section class="layer sheet" id="share" hidden><div class="plate"><h2>Bring a friend</h2><p>Point a phone camera at this.</p><div id="code"></div><a></a><button class="press quiet" id="copyLink">Copy link</button><button class="press" id="closeShare">Back to the goats</button></div></section>
+
+<style>#wipe{background:#4f9a3c;clip-path:circle(0 at 50% 58%);transition:clip-path .42s cubic-bezier(.6,0,.3,1)}#wipe.on{clip-path:circle(120% at 50% 58%)}</style>
+<div class="layer" id="wipe"></div>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script type="module">
+addEventListener('error', () => { if (!window.oldGoat) document.getElementById('status').textContent = 'The course needs 3D graphics, and this browser would not start them.'; });
+if (!window.THREE) await new Promise(done => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'; s.onload = s.onerror = done; document.head.append(s); });
+if (!window.THREE) { const s = document.getElementById('status'), b = document.getElementById('start'); s.textContent = 'The goats could not load the course. Check your connection.'; b.textContent = 'Try again'; b.hidden = false; b.onclick = () => location.reload(); throw new Error('three.js did not load'); }
+/* ───────────── maths ───────────── */
+const { Vector3, Quaternion, Matrix4, Color, Group, Mesh, InstancedMesh } = THREE;
+const TAU = Math.PI * 2, UP = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0);
+const v3 = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = (k, dt) => 1 - Math.exp(-k * dt);
+const wrap = a => a - TAU * Math.round(a / TAU);
+const pick = (list, r = Math.random()) => list[Math.floor(r * list.length)];
+const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hash = (x, z) => { let n = Math.imul(x, 374761393) + Math.imul(z, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = smooth(0, 1, x - i), v = smooth(0, 1, z - j); return lerp(lerp(hash(i, j), hash(i + 1, j), u), lerp(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
+
+/* ───────────── the round ─────────────
+   Coordinates are [across, distance from tee]. Everything else (mesh, paint, physics,
+   trees, goats, default aim) is derived from these entries by survey(). */
+const HOLES = [
+  { name: "Kid's play", par: 3, club: 'driver', repair: 'Your club is brand new. The goats checked it.', hour: 'morning', seed: 11, clubhouse: [-27, 14],
+    path: [[0, 0], [0, 96]], width: 15, green: [0, 96, 13, 12], cup: [2, 3], tilt: [.01, .02], sand: [[17, 86, 6, 4.5]],
+    herd: { graze: 48, gallery: 33, ram: 0 }, signs: [[-7, 9, 'Quiet please. Except goats.'], [15, 40, 'Keep off the grass. It is lunch.']] },
+  { name: 'The billy bend', par: 4, club: 'iron', repair: 'Club repaired with goat cheese.', hour: 'morning', seed: 23,
+    path: [[0, 0], [0, 78], [20, 112], [58, 130]], width: 14, green: [62, 131, 12, 12], cup: [2, -2], tilt: [-.03, .01], sand: [[46, 142, 6, 4], [-14, 92, 5, 6]],
+    copse: [[24, 74, 13]], herd: { graze: 48, gallery: 39, ram: 1 }, signs: [[7, 10, 'Do not feed the management'], [-12, 74, 'Bend ahead. Billy did it.']] },
+  { name: 'Chew pond', par: 3, club: 'wedge', repair: 'Club repaired with chewing gum. Used.', hour: 'morning', seed: 37,
+    path: [[0, 0], [0, 100]], width: 16, green: [0, 101, 14, 12], cup: [-3, 1], tilt: [.02, -.015], sand: [[-19, 100, 5, 7]], pond: [[2, 55, 36, 19]],
+    herd: { graze: 44, gallery: 39, ram: 0, float: 4 }, signs: [[-7, 9, 'No swimming. No diving. No dogs.'], [21, 24, 'Lifeguard on duty. Lifeguard is a goat.']] },
+  { name: 'Swiss cheese', par: 4, club: 'putter', repair: 'We ate the good clubs. Here is a putter.', hour: 'noon', seed: 41, cheese: true,
+    path: [[0, 0], [-10, 62], [6, 118], [0, 158]], width: 15, green: [0, 160, 13, 13], cup: [3, -3], tilt: [-.02, .025], wind: [1.1, 0],
+    sand: [[-20, 60, 5, 5], [2, 74, 5, 4.5], [-14, 92, 5.5, 5], [14, 104, 6, 5], [-3, 122, 4.5, 4.5], [19, 132, 5, 6], [-15, 146, 6, 5], [16, 156, 4.5, 6]],
+    herd: { graze: 54, gallery: 39, ram: 1 }, signs: [[7, 9, 'Bunkers may contain fondue']] },
+  { name: 'Goat crossing', par: 4, club: 'driver', repair: 'Club repaired with one (1) staple.', hour: 'noon', seed: 53, cart: true,
+    path: [[0, 0], [10, 82], [-8, 160]], width: 16, green: [-9, 163, 13, 12], cup: [-2, 3], tilt: [.03, .01], wind: [-1.2, .4], sand: [[8, 156, 5, 6]],
+    herd: { graze: 22, gallery: 33, ram: 0, cross: [44, 52, 92, 100, 108] }, signs: [[-7, 9, 'Goats have right of way. Always.'], [23, 46, 'Slow. Kids.']] },
+  { name: 'Moat goats', par: 3, club: 'wedge', repair: 'Club repaired by a kid. An actual kid.', hour: 'noon', seed: 67,
+    path: [[0, 0], [0, 86]], width: 13, green: [0, 86, 14, 13], cup: [3, 2], tilt: [0, .02], moat: [[0, 86, 38, 18.5]], wind: [.9, -.4],
+    herd: { graze: 48, gallery: 33, ram: 0, float: 9, island: 3 }, signs: [[-7, 9, 'Bridge out. We ate it.']] },
+  { name: 'Headbutt alley', par: 4, club: 'iron', repair: 'Club repaired with string. String now missing.', hour: 'evening', seed: 71,
+    path: [[0, 0], [0, 62], [-22, 116], [-22, 166]], width: 12, green: [-22, 168, 12, 12], cup: [-2, 2], tilt: [.02, .02], sand: [[-6, 160, 5, 6], [12, 74, 5, 5]],
+    herd: { graze: 35, gallery: 39, ram: 9 }, signs: [[7, 9, 'Helmets for goats only'], [-16, 60, 'They mean it as a compliment']] },
+  { name: 'Long way down', par: 4, club: 'driver', repair: 'Club repaired with optimism.', hour: 'evening', seed: 83,
+    rise: [[-40, 24], [9, 24], [34, 5], [70, 0]], path: [[0, 0], [0, 134], [18, 186]], width: 17, green: [19, 188, 13, 13], cup: [2, -3], tilt: [-.02, .02], wind: [-1.4, 0],
+    river: [[-90, 92], [-20, 86], [24, 94], [95, 84]], riverWidth: 8, sand: [[2, 184, 5, 7]],
+    herd: { graze: 51, gallery: 36, ram: 2, float: 3 }, signs: [[-7, 5, 'Mountain goats only. And you, we suppose.']] },
+  { name: 'The old goat', par: 5, club: 'gold', repair: 'The Golden Goat club. It has never broken.', hour: 'evening', seed: 97, clubhouse: [44, 262],
+    path: [[0, 0], [0, 108], [0, 172], [18, 232]], width: 17, green: [20, 236, 14, 13], cup: [2, 2], tilt: [.02, .02], sand: [[-14, 88, 5, 6], [4, 238, 5, 7], [16, 146, 5, 5]], pond: [[-30, 190, 17, 20]],
+    giant: [0, 116], herd: { graze: 48, gallery: 59, ram: 3, float: 2 }, signs: [[7, 9, 'He is asleep. Probably.'], [-14, 98, 'Play through the goat']] },
+];
+
+/* How each broken-off club head behaves once it is the ball. */
+const CLUBS = {
+  driver: { name: 'Driver head', bounce: 1.1, glide: 1, quirk: .14 },
+  iron: { name: 'Seven-iron head', bounce: .9, glide: 1.05, quirk: .2 },
+  wedge: { name: 'Wedge head', bounce: .75, glide: 1.25, quirk: .1 },
+  putter: { name: 'Putter head', bounce: .95, glide: .88, quirk: .16 },
+  gold: { name: 'Golden head', bounce: 1.1, glide: .95, quirk: .12 },
+};
+const SURFACES = {           // rebound, speed kept along the ground per bounce, rolling drag, how much of a swing gets through
+  green: { rebound: .3, keep: .55, drag: 3, lie: 1 },
+  fairway: { rebound: .36, keep: .5, drag: 10, lie: 1 },
+  rough: { rebound: .26, keep: .4, drag: 17, lie: .84 },
+  sand: { rebound: .05, keep: .16, drag: 42, lie: .62 },
+  water: { rebound: 0, keep: 0, drag: 60, lie: 1 },
+};
+const SHOTS = {
+  full: { label: 'Full', loft: .6, max: 104 },
+  chip: { label: 'Chip', loft: .96, max: 44 },
+  putt: { label: 'Putt', loft: 0, max: 30 },
+};
+const GRAVITY = 22, WATERLINE = -.6, CUP = .66, HEAD = .2;
+const SUN = v3(-.55, .8, .42).normalize();
+
+/* ───────────── survey ─────────────
+   One description of the ground. The mesh, the paint and the physics all read this object,
+   so what you see is exactly what the club head rolls over. */
+function survey(hole) {
+  const rand = rng(hole.seed), at = ([x, d]) => ({ x, z: -d });
+  const oval = ([x, d, rx, rz]) => ({ x, z: -d, rx, rz });
+  const path = hole.path.map(at), green = oval(hole.green), sand = (hole.sand || []).map(oval), pond = (hole.pond || []).map(oval), moat = (hole.moat || []).map(oval);
+  const cup = v3(green.x + hole.cup[0], 0, green.z - hole.cup[1]);
+  const river = (hole.river || []).map(at);
+
+  const along = (line, x, z) => {                         // nearest point on a polyline
+    let best = 1e9, bestS = 0, s = 0;
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], b = line[i], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (L * L));
+      const d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t);
+      if (d < best) { best = d; bestS = s + L * t; }
+      s += L;
+    }
+    return { dist: best, s: bestS };
+  };
+  const length = path.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - path[i].x, p.z - path[i].z), 0);
+  const pointAt = s => {
+    for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (s <= L || i === path.length - 1) { const t = clamp(s / L); return { x: lerp(a.x, b.x, t), z: lerp(a.z, b.z, t), dx: (b.x - a.x) / L, dz: (b.z - a.z) / L }; } s -= L; }
+  };
+  const inOval = (o, x, z) => (Math.hypot((x - o.x) / o.rx, (z - o.z) / o.rz) - 1) * Math.min(o.rx, o.rz);
+  const nearest = (list, x, z) => list.reduce((m, o) => Math.min(m, inOval(o, x, z)), 99);
+  const ragged = (x, z) => noise(x * .11 + hole.seed, z * .11) * 2 - 1;
+
+  /* signed distances: negative means inside */
+  const edge = {
+    path: (x, z) => along(path, x, z).dist,
+    tee: (x, z) => Math.max(Math.abs(x) - 3.4, Math.abs(z) - 4.2),
+    fairway: (x, z) => Math.min(edge.tee(x, z), Math.max(edge.path(x, z) - hole.width + ragged(x, z) * 2.4, z + 14)),
+    green: (x, z) => inOval(green, x, z) + ragged(x + 40, z) * .9,
+    sand: (x, z) => sand.length ? nearest(sand, x, z) + ragged(x, z + 70) * (hole.cheese ? .2 : 1) : 99,
+    water: (x, z) => Math.min(pond.length ? nearest(pond, x, z) + ragged(x, z) * 2.5 : 99,
+      river.length ? along(river, x, z).dist - hole.riverWidth + ragged(x, z) * 1.5 : 99,
+      ...moat.map(m => { const d = Math.hypot(x - m.x, z - m.z) + ragged(x, z) * 1.5; return Math.max(d - m.rx, m.rz - d); })),
+  };
+  const rise = z => {
+    const r = hole.rise; if (!r) return 0;
+    for (let i = 1; i < r.length; i++) if (-z <= r[i][0]) return lerp(r[i - 1][1], r[i][1], smooth(r[i - 1][0], r[i][0], -z));
+    return r[r.length - 1][1];
+  };
+  const greenLevel = rise(green.z) + 1.1, teeLevel = rise(0) + .7;
+  const terrain = (x, z) => {
+    const p = edge.path(x, z), wet = edge.water(x, z);
+    let h = rise(z) + (.15 + noise(x * .032 + hole.seed, z * .032)) * 2.1 + noise(x * .09, z * .09 + hole.seed) * .45;
+    h += smooth(26, 88, p) * (15 + 16 * noise(x * .021, z * .021 + 5));
+    h = lerp(h, teeLevel, smooth(9, 0, edge.tee(x, z)));
+    h = lerp(h, greenLevel + (x - green.x) * hole.tilt[0] - (z - green.z) * hole.tilt[1], smooth(8, 0, edge.green(x, z)));
+    h -= 1.05 * smooth(.4, -2.6, edge.sand(x, z));
+    return lerp(h, WATERLINE - 2.6, smooth(4, -3, wet));
+  };
+
+  const xs = [...path.map(p => p.x), green.x], far = Math.min(...path.map(p => p.z), green.z);
+  const box = { x: Math.min(...xs) - 78, z: far - 70, cell: 2.5 };
+  box.nx = Math.ceil((Math.max(...xs) + 78 - box.x) / box.cell); box.nz = Math.ceil((46 - box.z) / box.cell);
+  const W = box.nx + 1, grid = new Float32Array(W * (box.nz + 1));
+  for (let j = 0; j <= box.nz; j++) for (let i = 0; i <= box.nx; i++) grid[j * W + i] = terrain(box.x + i * box.cell, box.z + j * box.cell);
+  const height = (x, z) => {
+    const u = clamp((x - box.x) / box.cell, 0, box.nx - .001), v = clamp((z - box.z) / box.cell, 0, box.nz - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * W + i;
+    return (grid[k] * (1 - a) + grid[k + 1] * a) * (1 - b) + (grid[k + W] * (1 - a) + grid[k + W + 1] * a) * b;
+  };
+  const slope = (x, z, out) => { const e = .6; return out.set((height(x + e, z) - height(x - e, z)) / (2 * e), 0, (height(x, z + e) - height(x, z - e)) / (2 * e)); };
+  const wetHole = pond.length || moat.length || river.length;
+  const surface = (x, z) => wetHole && height(x, z) < WATERLINE && edge.water(x, z) < 5 ? 'water' : edge.sand(x, z) < 0 ? 'sand' : edge.green(x, z) < 0 ? 'green' : edge.fairway(x, z) < 0 ? 'fairway' : 'rough';
+  const open = (x, z, room = 2) => edge.water(x, z) > room + 1.5 && edge.sand(x, z) > room && edge.green(x, z) > room && edge.tee(x, z) > room + 2;
+  cup.y = height(cup.x, cup.z);
+
+  /* trees: thick on the valley sides, none in play unless the hole asks for a copse */
+  const trees = [], plant = (x, z, s, pine) => trees.push({ x, z, y: height(x, z) - .15, s, pine, turn: rand() * TAU, tint: rand() });
+  for (const [cx, d, r] of hole.copse || []) for (let i = 0; i < 16; i++) { const a = rand() * TAU, q = Math.sqrt(rand()) * r; plant(cx + Math.cos(a) * q, -d + Math.sin(a) * q, .9 + rand() * .5, rand() < .6); }
+  for (let tries = 0; tries < 2600 && trees.length < 230; tries++) {
+    const x = lerp(box.x + 3, box.x + box.nx * box.cell - 3, rand()), z = lerp(box.z + 3, 42, rand()), p = edge.path(x, z);
+    if (p < hole.width + 6 || edge.water(x, z) < 5 || edge.green(x, z) < 9 || edge.sand(x, z) < 4 || rand() > smooth(12, 60, p) + .06) continue;
+    if (hole.clubhouse && Math.hypot(x - hole.clubhouse[0], z + hole.clubhouse[1]) < 14) continue;
+    if (Math.abs(x) < 9 && z > 3 && z < 30 || trees.some(t => Math.hypot(t.x - x, t.z - z) < 3)) continue;
+    plant(x, z, .85 + rand() * .75 + smooth(30, 80, p) * .5, rand() < .35 + smooth(20, 50, p) * .5);
+  }
+
+  /* solid uprights: trunks, sign posts, the giant goat's legs */
+  const posts = trees.filter(t => edge.path(t.x, t.z) < 62).map(t => ({ x: t.x, z: t.z, r: .34 * t.s, top: t.y + 5 * t.s, tree: t }));
+  for (const [x, d] of hole.signs || []) posts.push({ x, z: -d, r: .5, top: height(x, -d) + 2 });
+
+  /* where to point by default: the pin if it is reachable, otherwise as far down the fairway as a full swing goes */
+  const suggest = p => {
+    const reach = SHOTS.full.max * .95;
+    if (Math.hypot(cup.x - p.x, cup.z - p.z) < reach * 1.1) return cup;
+    for (let s = length; s > 0; s -= 4) { const q = pointAt(s); if (Math.hypot(q.x - p.x, q.z - p.z) < reach) return q; }
+    return cup;
+  };
+  return { hole, box, grid, W, path, green, cup, length, edge, height, slope, surface, open, pointAt, along: (x, z) => along(path, x, z), trees, posts, suggest, wetHole, pond, moat, river, rand, inPlay: (x, z) => edge.path(x, z) < 52 && z < 30 };
+}
+
+/* ───────────── physics of a loose club head ───────────── */
+const _n = v3(), _g = v3();
+function launch(kind, power, aim, lie, out) {
+  const s = SHOTS[kind], dx = Math.sin(aim), dz = -Math.cos(aim);
+  if (kind === 'putt') { const v = Math.sqrt(2 * SURFACES.green.drag * s.max * power); return out.set(dx * v, 0, dz * v); }
+  const reach = s.max * power * (kind === 'chip' ? Math.sqrt(SURFACES[lie].lie) : SURFACES[lie].lie), v = Math.sqrt(reach * GRAVITY / Math.sin(2 * s.loft));
+  return out.set(dx * v * Math.cos(s.loft), v * Math.sin(s.loft), dz * v * Math.cos(s.loft));
+}
+/* b = {p, v, mode:'air'|'roll'|'rest'|'sunk'|'wet'|'lost', dry, age}; tell(event, data) reports knocks */
+function step(b, dt, land, club, wind, tell) {
+  const { p, v } = b, { cup } = land;
+  b.age += dt;
+  const cx = cup.x - p.x, cz = cup.z - p.z, toCup = Math.hypot(cx, cz), flat = Math.hypot(v.x, v.z);
+
+  if (toCup < CUP && p.y < cup.y + .5 && v.y < 3) {
+    if (flat < 6) { b.mode = 'sunk'; tell('sunk'); return; }
+    if (b.mode === 'roll') { b.mode = 'air'; v.multiplyScalar(.55); v.y = 4; tell('lip'); }
+  }
+  if (b.mode === 'air') {
+    v.x += wind.x * dt; v.z += wind.z * dt; v.y -= GRAVITY * dt;
+    p.addScaledVector(v, dt);
+    if (toCup < .32 && p.y < cup.y + 5.2 && flat > 5) { v.x *= -.28; v.z *= -.28; v.y = Math.min(v.y, -1); tell('pole'); }
+    const ground = land.height(p.x, p.z);
+    if (land.wetHole && p.y < WATERLINE + .1 && ground < WATERLINE) { b.mode = 'wet'; tell('splash'); return; }
+    if (p.y <= ground + HEAD) {
+      const s = SURFACES[land.surface(p.x, p.z)];
+      land.slope(p.x, p.z, _g); _n.set(-_g.x, 1, -_g.z).normalize();
+      const into = v.dot(_n);
+      p.y = ground + HEAD;
+      if (into < 0) {
+        v.addScaledVector(_n, -into); v.multiplyScalar(s.keep);
+        const speed = Math.hypot(v.x, v.z);
+        if (speed > 5 && s.rebound > .1) { const a = (Math.random() - .5) * 2 * club.quirk, c = Math.cos(a), q = Math.sin(a), x = v.x; v.x = x * c - v.z * q; v.z = x * q + v.z * c; }
+        tell('bounce', { hard: -into, surface: s });
+        if (-into * s.rebound * club.bounce > 1.3) v.addScaledVector(_n, -into * s.rebound * club.bounce); else { b.mode = 'roll'; v.y = 0; }
+      }
+    }
+  } else if (b.mode === 'roll') {
+    const kind = land.surface(p.x, p.z), drag = SURFACES[kind].drag * club.glide;
+    if (kind === 'water') { b.mode = 'wet'; tell('splash'); return; }
+    land.slope(p.x, p.z, _g).multiplyScalar(-GRAVITY * .6);
+    if (toCup < 1.9 && flat < 5) { const k = 4.5 * (1 - toCup / 1.9) / (toCup || 1); _g.x += cx * k; _g.z += cz * k; }
+    if (flat < .3 && Math.hypot(_g.x, _g.z) <= drag * 1.05) { b.mode = 'rest'; v.set(0, 0, 0); tell('rest'); return; }
+    v.x += _g.x * dt; v.z += _g.z * dt;
+    const now = Math.hypot(v.x, v.z), keep = Math.max(0, 1 - drag * dt / (now || 1));
+    v.x *= keep; v.z *= keep;
+    const climb = v.y;
+    p.x += v.x * dt; p.z += v.z * dt;
+    const ground = land.height(p.x, p.z) + HEAD, fall = p.y + climb * dt - .5 * GRAVITY * dt * dt;
+    if (now > 8 && ground < fall - .015) { b.mode = 'air'; p.y = fall; } else { v.y = (ground - p.y) / dt; p.y = ground; }
+    if (b.age > 26) { b.mode = 'rest'; v.set(0, 0, 0); tell('rest'); return; }
+  }
+  for (const o of land.posts) {
+    const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz);
+    if (d < o.r + HEAD && p.y < o.top && d > 0) {
+      const nx = dx / d, nz = dz / d, into = v.x * nx + v.z * nz;
+      p.x = o.x + nx * (o.r + HEAD); p.z = o.z + nz * (o.r + HEAD);
+      if (into < 0) { v.x -= 1.45 * into * nx; v.z -= 1.45 * into * nz; if (into < -2) tell(o.giant ? 'giant' : 'knock', { hard: -into }); }
+    }
+    const t = o.tree;
+    if (t && b.leaf !== t && d < 2 * t.s && Math.abs(p.y - t.y - 4.2 * t.s) < 2.4 * t.s) { b.leaf = t; v.multiplyScalar(.42); tell('leaves', t); }
+  }
+  const belly = land.belly;
+  if (belly) {
+    const dx = (p.x - belly.x) / belly.rx, dy = (p.y - belly.y) / belly.ry, dz = (p.z - belly.z) / belly.rz, d = Math.hypot(dx, dy, dz);
+    if (d < 1) { _n.set(dx / belly.rx, dy / belly.ry, dz / belly.rz).normalize(); const into = v.dot(_n); if (into < 0) { v.addScaledVector(_n, -1.5 * into); tell('giant', { hard: -into }); } }
+  }
+  if (land.inPlay(p.x, p.z)) { if (land.height(p.x, p.z) > WATERLINE + .25 || !land.wetHole) b.dry.copy(p); }
+  else if (b.mode !== 'air' || land.edge.path(p.x, p.z) > 75) { b.mode = 'lost'; tell('lost'); }
+}
+
+/* ───────────── sculpting ─────────────
+   Every model is a list of [shape, colour, position, size, rotation] melted into one mesh,
+   so a goat or a golfer's head costs a single draw. */
+const ball = (w = 14, h = 10) => new THREE.SphereGeometry(1, w, h);
+const box = () => new THREE.BoxGeometry(1, 1, 1);
+const tube = (top = 1, bottom = 1, seg = 10) => new THREE.CylinderGeometry(top, bottom, 1, seg);
+const ring = (r, thick, arc = TAU, seg = 16) => new THREE.TorusGeometry(r, thick, 6, seg, arc);
+const limb = (len, a, b, seg = 10) => {                   // rounded, from y=0 to y=len
+  const pts = [], n = 4;
+  for (let i = 0; i <= n; i++) { const t = -Math.PI / 2 + i / n * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(.0001, Math.cos(t) * a), Math.sin(t) * a)); }
+  for (let i = 0; i <= n; i++) { const t = i / n * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(.0001, Math.cos(t) * b), len + Math.sin(t) * b)); }
+  return new THREE.LatheGeometry(pts, seg);
+};
+function sculpt(parts) {
+  const pos = [], nor = [], col = [], idx = [], m = new Matrix4(), q = new Quaternion(), e = new THREE.Euler(), c = new Color(), p = v3();
+  for (const [geo, colour, at = [0, 0, 0], size = 1, rot = [0, 0, 0]] of parts) {
+    const s = typeof size === 'number' ? [size, size, size] : size, base = pos.length / 3;
+    geo.applyMatrix4(m.compose(v3(...at), q.setFromEuler(e.set(...rot)), v3(...s)));
+    const P = geo.attributes.position, N = geo.attributes.normal;
+    for (let i = 0; i < P.count; i++) {
+      p.fromBufferAttribute(P, i); pos.push(p.x, p.y, p.z); nor.push(N.getX(i), N.getY(i), N.getZ(i));
+      typeof colour === 'function' ? c.set(colour(p, i)) : c.set(colour); col.push(c.r, c.g, c.b);
+    }
+    for (let i = 0; i < geo.index.count; i++) idx.push(geo.index.getX(i) + base);
+    geo.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); out.setIndex(idx);
+  return out;
+}
+const CLAY = new THREE.MeshLambertMaterial({ vertexColors: true });
+const SHINE = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x8c8c8c });
+const shade = (hex, k) => '#' + new Color(hex).multiplyScalar(k).getHexString();
+
+/* ───────────── goat ───────────── faces +z, stands 1.5 tall; coats are white here and tinted per goat */
+const NECK = v3(0, 1.02, .42), HIPS = [[-.17, .34], [.17, .34], [-.17, -.36], [.17, -.36]];
+const goatParts = () => {
+  const horn = (side, curl, thick) => { const list = []; let a = -.25, y = .64, z = .22, x = .075 * side; for (let i = 0; i < curl; i++) { const l = .092 * (1 - i * .045), r = thick * (1 - i / (curl + .6)); list.push([tube(r * .84, r, 7), shade('#93836a', 1 - i * .06), [x, y + Math.cos(a) * l / 2, z + Math.sin(a) * l / 2], [1, l * 1.15, 1], [a, 0, 0]]); y += Math.cos(a) * l; z += Math.sin(a) * l; x += .013 * side * (curl > 6 ? 1.9 : 1); a -= curl > 6 ? .56 : .3; } return list; };
+  const coat = p => p.y < .68 ? '#d2d2d2' : p.y > 1.16 ? '#ffffff' : '#f3f3f3';
+  const pied = p => noise(p.x * 3.4 + 9, p.y * 2 + p.z * 4.4 + 20) > .5 ? '#7a6250' : '#ffffff';
+  const body = paint => sculpt([[ball(14, 10), paint, [0, .86, 0], [.335, .35, .6]], [ball(10, 8), paint, [0, .93, .32], [.28, .33, .31]], [ball(10, 8), paint, [0, .92, -.36], [.31, .33, .3]], [ball(10, 6), paint, [0, .69, .02], [.24, .2, .42]], [ball(6, 5), paint, [0, 1.2, -.67], [.055, .15, .07], [-.5, 0, 0]]]);
+  return {
+    farBody: sculpt([[ball(7, 5), coat, [0, .88, 0], [.35, .36, .64]], ...HIPS.map(([x, z]) => [tube(.07, .06, 4), p => p.y < .12 ? '#3a322c' : '#ececec', [x, .35, z], [1, .7, 1]])]),
+    farHead: sculpt([[ball(5, 4), '#f1f1f1', [0, .22, .1], [.165, .36, .19], [.45, 0, 0]], [ball(6, 4), '#ffffff', [0, .5, .34], [.16, .16, .28]], ...[-1, 1].flatMap(s => [[tube(.02, .05, 4), '#7d705b', [s * .09, .78, .1], [1, .36, 1], [-.6, 0, 0]], [tube(.02, .06, 3), '#dcdcdc', [s * .26, .5, .2], [1, .24, 1], [0, 0, s * -1.6]]])]),
+    body: body(coat), pied: body(pied),
+    head: sculpt([[ball(10, 8), '#f1f1f1', [0, .2, .1], [.165, .36, .19], [.45, 0, 0]], [ball(12, 9), '#ffffff', [0, .52, .28], [.17, .18, .21]], [ball(10, 8), '#ececec', [0, .42, .47], [.115, .115, .175], [.25, 0, 0]],
+      [ball(8, 6), '#dcdcdc', [.255, .5, .2], [.15, .04, .075], [0, 0, -.38]], [ball(8, 6), '#dcdcdc', [-.255, .5, .2], [.15, .04, .075], [0, 0, .38]]]),
+    face: sculpt([[ball(8, 6), '#c77f78', [0, .43, .635], [.062, .04, .028]], [box(), '#6d3f3a', [0, .355, .585], [.11, .014, .06]], [tube(.055, .004, 6), '#fffaf0', [0, .22, .5], [1, .24, 1]],
+      ...[-1, 1].flatMap(s => [[ball(8, 7), '#ffd34d', [s * .125, .57, .395], [.05, .052, .056]], [box(), '#16130f', [s * .158, .57, .42], [.036, .02, .068], [0, s * .75, 0]], [ball(6, 5), '#efefef', [s * .125, .605, .385], [.058, .035, .062]], [box(), '#3a2622', [s * .03, .435, .66], [.016, .012, .012]]])]),
+    horns: sculpt([...horn(-1, 5, .043), ...horn(1, 5, .043)]),
+    ramHorns: sculpt([...horn(-1, 9, .075), ...horn(1, 9, .075)]),
+    leg: sculpt([[tube(.078, .05, 8), '#ececec', [0, -.26, 0], [1, .56, 1]], [tube(.052, .066, 8), '#3a322c', [0, -.6, .008], [1, .12, 1]]]),
+    vest: sculpt([[tube(.375, .375, 14), p => Math.abs(p.z - .02) < .06 ? '#fdf6c9' : '#ff7a1f', [0, .885, .02], [1, .5, .985], [Math.PI / 2, 0, 0]]]),
+    cap: sculpt([[new THREE.SphereGeometry(1, 12, 6, 0, TAU, 0, Math.PI / 2), '#e23a2e', [0, .625, .27], [.165, .15, .18]], [ball(8, 4), '#a8231a', [0, .635, .44], [.13, .018, .12]]]),
+    crown: sculpt([[tube(.17, .14, 8), '#ffc21a', [0, .74, .26], [1, .1, 1]], ...Array.from({ length: 6 }, (_, i) => [tube(.002, .05, 4), '#ffd95c', [Math.sin(i / 6 * TAU) * .145, .84, .26 + Math.cos(i / 6 * TAU) * .145], [1, .13, 1]])]),
+    bag: sculpt([[tube(.15, .13, 10), '#2457a8', [.3, 1.1, -.12], [1, .9, 1], [.35, 0, .12]], [tube(.162, .162, 10), '#fff', [.26, 1.47, .02], [1, .08, 1], [.35, 0, .12]],
+      ...[[0, 0], [.06, .05], [-.05, .04], [.02, -.06]].map(([a, b], i) => [box(), ['#d9dde0', '#c9372c', '#d9dde0', '#ffc934'][i], [.25 + a, 1.72 + i * .03, .09 + b], [.05, .1, .13], [.3, i, 0]]), ...[[0, 0], [.06, .05], [-.05, .04]].map(([a, b]) => [tube(.012, .012, 5), '#8b9399', [.25 + a, 1.58, .06 + b], [1, .3, 1], [.35, 0, .12]])]),
+    float: sculpt([[ring(.62, .17, TAU, 18), (p, i) => Math.floor((Math.atan2(p.y, p.x) / TAU + 1) * 8) % 2 ? '#ff6f61' : '#fffaf0', [0, .56, 0], 1, [Math.PI / 2, 0, 0]]]),
+  };
+};
+const COATS = ['#fffaf0', '#fffaf0', '#f0dfc0', '#d3a068', '#9c6a42', '#5c4433', '#8d8780', '#e9e2d6'];
+
+/* ───────────── club heads ───────────── sole at y=-.2, face toward +x, player on the -z side */
+const clubGeometry = {
+  driver: () => driverHead('#c9241b', '#ffffff'),
+  gold: () => driverHead('#f2b01e', '#fff3c4', [[tube(.004, .035, 6), '#fff3c4', [-.1, .19, .16], [1, .16, 1], [-.5, 0, .5]], [tube(.004, .035, 6), '#fff3c4', [-.1, .19, .0], [1, .16, 1], [.5, 0, .5]]]),
+  iron: () => bladeHead(.3, .24, .4), wedge: () => bladeHead(.62, .3, .42),
+  putter: () => sculpt([[tube(.22, .22, 18), p => p.z > .04 && p.z < .12 ? '#ffffff' : '#ffc934', [-.08, -.09, .08], [1, .16, 1]], [box(), '#cfd6da', [.12, -.08, .08], [.05, .19, .44]], [tube(.034, .034, 8), '#9aa4aa', [.08, .1, -.08], [1, .34, 1], [-.35, 0, 0]]]),
+};
+const driverHead = (colour, stripe, extra = []) => sculpt([[ball(16, 12), p => p.y > .06 && Math.abs(p.z - .08) < .035 ? stripe : colour, [-.04, -.02, .08], [.23, .165, .26]], [box(), '#d5dade', [.145, -.02, .08], [.035, .22, .38]], [box(), '#5a6166', [.165, -.02, .08], [.006, .012, .3]], [box(), '#5a6166', [.165, .03, .08], [.006, .012, .3]], [box(), '#5a6166', [.165, -.07, .08], [.006, .012, .3]], [tube(.034, .044, 8), '#22282b', [-.02, .17, -.11], [1, .26, 1], [-.4, 0, 0]], ...extra]);
+const bladeHead = (loft, tall, wide) => sculpt([[box(), '#cdd4d9', [-.02, -.2 + tall / 2, .1], [.06, tall, wide], [0, 0, loft]], [ball(10, 6), '#b3bcc2', [-.01, -.165, .1], [.1, .04, wide / 2]], ...[-.05, 0, .05].map(y => [box(), '#6b757b', [.022 - y * loft, -.2 + tall / 2 + y, .11], [.012, .012, wide * .72], [0, 0, loft]]), [tube(.034, .044, 8), '#9aa4aa', [0, .05, -.14], [1, .42, 1], [-.35, 0, 0]]]);
+
+/* ───────────── golfer ─────────────
+   A 60-year-old man with short black hair. Lead hand is +x (the target side), he faces +z (the ball).
+   A pose is a handful of numbers; solve() turns any pose into limbs, so poses can be blended freely. */
+const SKIN = '#ecb48c', CREASE = '#c48a64', HAIR = '#17161a', POLO = '#d8342a', KHAKI = '#e3cfa0', TALL = 1.14;
+function makeGolfer() {
+  const root = new Group(); root.scale.setScalar(TALL);
+  const add = (geo, parent = root, mat = CLAY) => { const m = new Mesh(geo, mat); parent.add(m); return m; };
+  const torso = add(sculpt([
+    [ball(18, 12), POLO, [0, .4, 0], [.245, .23, .16]], [ball(18, 12), POLO, [0, .17, .045], [.228, .215, .2]], [ball(14, 8), POLO, [0, .05, .0], [.212, .13, .175]],
+    [ring(.1, .028), '#fffaf0', [0, .592, .014], [1, 1, 1], [Math.PI / 2 - .2, 0, 0]], ...[-1, 1].map(s => [box(), '#fffaf0', [s * .055, .545, .128], [.085, .06, .02], [-.6, s * .3, s * .5]]), [box(), '#fffaf0', [0, .5, .15], [.05, .12, .02], [-.35, 0, 0]], [ball(6, 5), '#fffaf0', [.1, .42, .143], [.028, .02, .015]],
+    [tube(.075, .085, 10), SKIN, [0, .6, .008], [1, .14, 1]]]));
+  const pelvis = add(sculpt([[ball(16, 10), KHAKI, [0, -.045, 0], [.208, .16, .178]], [tube(.213, .213, 16), '#fffaf0', [0, .055, .002], [1, .05, .86]], [box(), '#ffc934', [0, .055, .186], [.06, .045, .015]]]));
+  const legs = [1, -1].map(() => ({ thigh: add(sculpt([[limb(.42, .1, .078), KHAKI]])), shin: add(sculpt([[limb(.41, .078, .062), KHAKI], [tube(.07, .075, 10), shade(KHAKI, .9), [0, .39, 0], [1, .05, 1]]])), shoe: add(sculpt([[ball(12, 8), '#fffaf0', [0, .035, .055], [.075, .06, .155]], [box(), '#7a4a32', [0, -.012, .055], [.13, .025, .28]], [ball(8, 6), '#7a4a32', [0, .06, .06], [.04, .045, .07]]])) }));
+  const arms = [1, -1].map(side => ({ upper: add(sculpt([[limb(.3, .074, .05), SKIN], [limb(.17, .088, .083), POLO, [0, -.01, 0]], [tube(.09, .09, 10), '#fffaf0', [0, .2, 0], [1, .02, 1]]])), fore: add(sculpt([[limb(.29, .052, .038), SKIN], ...(side > 0 ? [] : [[tube(.05, .05, 10), '#2a2f33', [0, .22, 0], [1, .035, 1]], [ball(8, 6), '#ffc934', [0, .22, .048], [.03, .028, .012]]])])), hand: add(sculpt([[ball(10, 8), side > 0 ? '#fffaf0' : SKIN, [0, 0, 0], [.055, .062, .058]]])) }));
+
+  const head = new Group(); root.add(head);
+  const bow = (r, thick, arc, at, rot, colour) => [ring(r, thick, arc, 10), colour, at, 1, rot];
+  add(sculpt([
+    [ball(24, 18), SKIN, [0, 0, 0], [.205, .235, .215]], [ball(18, 12), SKIN, [0, -.1, .03], [.168, .142, .18]], [ball(10, 8), SKIN, [0, -.195, .1], [.075, .05, .06]],
+    ...[-1, 1].flatMap(s => [
+      [ball(12, 10), SKIN, [s * .095, -.12, .07], [.068, .064, .085]], [ball(10, 8), shade(SKIN, .93), [s * .212, -.02, -.01], [.032, .062, .045]], [ball(8, 6), SKIN, [s * .034, -.052, .222], [.026, .022, .025]],
+      [ball(10, 8), '#ffffff', [s * .078, .018, .184], [.037, .031, .026]], [ball(8, 6), '#3a2416', [s * .075, .016, .2065], [.0165, .0175, .008]], [ball(8, 6), CREASE, [s * .08, -.022, .188], [.036, .01, .02]],
+      [box(), HAIR, [s * .2, .0, .045], [.022, .12, .05], [0, s * .2, 0]],
+      ...[-.35, 0, .35].map(a => [box(), CREASE, [s * .143, .018 + a * .05, .152], [.034, .005, .006], [0, s * .8, a * s]]),
+      bow(.06, .0042, 1.5, [s * .045, -.09, .197], [-.2, s * .4, s > 0 ? -.55 : 2.2], CREASE)]),
+    [ball(10, 8), SKIN, [0, -.038, .226], [.042, .042, .05]], [ball(8, 8), SKIN, [0, .015, .205], [.024, .06, .03]],
+    ...[.1, .122, .143].map((y, i) => bow(.199 - i * .012, .0036, .9 - i * .12, [0, y, .008], [Math.PI / 2, 0, Math.PI / 2 - .45 + i * .06], CREASE)),
+    [new THREE.SphereGeometry(1, 30, 16, 0, TAU, 0, 1.54), p => p.y > .17 ? '#26242a' : HAIR, [0, .018, -.022], [.222, .25, .232], [-.66, 0, 0]],
+    ...[[-.1, .17, .045, .3], [-.035, .2, .06, .12], [.04, .2, .06, -.12], [.105, .168, .043, -.3]].map(([x, y, z, r], i) => [ball(14, 8), i % 2 ? '#201e23' : HAIR, [x, y, z], [.062, .034, .088], [.42, -r, r * 1.6]]),
+    [ball(12, 8), HAIR, [0, -.03, -.15], [.17, .13, .09]],
+  ]), head);
+  const brows = [1, -1].map(s => add(sculpt([[ball(8, 6), HAIR, [0, 0, 0], [.044, .0135, .018], [0, s * .28, -s * .12]]]), head));
+  const smile = add(sculpt(Array.from({ length: 13 }, (_, i) => { const k = (i - 6) / 6, x = k * .068, y = -.128 + k * k * .03, z = .03 + .18 * Math.sqrt(1 - (x / .168) ** 2 - ((y + .1) / .142) ** 2); return [ball(8, 6), '#8c3a32', [x, y, z], [.0125, .0085 - Math.abs(k) * .003, .006], [0, x * 5, k * .55]]; })), head);
+  const gasp = add(sculpt([[ball(12, 8), '#5a1f1b', [0, -.122, .192], [.04, .052, .02]], [ball(8, 6), '#c9665c', [0, -.15, .2], [.024, .016, .014]]]), head);
+  const lids = add(sculpt([-1, 1].map(s => [ball(10, 8), shade(SKIN, .96), [s * .078, .02, .186], [.041, .036, .028]])), head);
+
+  /* the club: a shaft that never breaks, and a head that always does */
+  const shaft = add(sculpt([[tube(.011, .014, 8), '#c4ccd1', [0, .5, 0], [1, 1, 1]], [tube(.021, .017, 8), '#22282b', [0, .12, 0], [1, .25, 1]]]), root, SHINE);
+  const stub = add(sculpt([[tube(.002, .02, 5), '#e9d8a6', [0, .02, 0], [1, .07, 1]], [tube(.002, .012, 4), '#e9d8a6', [.01, .015, .006], [1, .05, 1], [.2, 0, -.3]]]));
+  const mount = new Group(); root.add(mount);
+
+  const POSE = () => ({ hip: v3(0, .915, -.02), lean: 0, side: 0, spin: 0, turn: 0, nod: 0, gaze: 0, hands: v3(.3, .9, .2), dir: v3(0, -1, 0), free: v3(-.3, .8, .1), grip: 0, reach: 1.1, footL: v3(.16, .07, 0), footR: v3(-.16, .07, 0), brow: 0, gasp: 0 });
+  const now = POSE(), goal = POSE();
+  const blend = k => { for (const f in now) now[f].lerp ? now[f].lerp(goal[f], k) : now[f] = lerp(now[f], goal[f], k); };
+  const T = { a: v3(), b: v3(), c: v3(), d: v3(), e: v3(), q: new Quaternion(), r: new Quaternion(), eu: new THREE.Euler(0, 0, 0, 'YXZ') };
+  const bone = (mesh, a, b, len) => { T.d.subVectors(b, a); const L = T.d.length() || .001; mesh.position.copy(a); mesh.quaternion.setFromUnitVectors(UP, T.d.divideScalar(L)); mesh.scale.y = L / len; };
+  const bend = (a, b, l1, l2, hint, out) => {             // two-bone reach
+    T.d.subVectors(b, a); const L = clamp(T.d.length(), .05, (l1 + l2) * .999); T.d.normalize();
+    const x = (L * L + l1 * l1 - l2 * l2) / (2 * L), y = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+    out.copy(hint).addScaledVector(T.d, -hint.dot(T.d)).normalize().multiplyScalar(y).add(a).addScaledVector(T.d, x);
+    b.copy(a).addScaledVector(T.d, L); return out;
+  };
+  const strikeAt = v3(0, .1, 1), rest = v3(0, -1, 0);
+  function solve() {
+    const p = now;
+    T.q.setFromEuler(T.eu.set(p.lean, p.spin, p.side));
+    torso.position.copy(p.hip); torso.quaternion.copy(T.q);
+    pelvis.position.copy(p.hip); pelvis.rotation.set(p.lean * .3, p.turn, 0);
+    head.position.copy(p.hip).add(T.a.set(0, .62, .01).applyQuaternion(T.q)); head.position.y += .19; head.position.z += .02;
+    head.rotation.set(p.nod, p.gaze, 0, 'YXZ');
+    for (let i = 0; i < 2; i++) {
+      const s = i ? -1 : 1, L = legs[i], A = arms[i], foot = i ? p.footR : p.footL;
+      T.a.set(s * .105, -.06, 0).applyAxisAngle(UP, p.turn).add(p.hip); T.b.copy(foot); T.c.set(s * .12, 0, 1).applyAxisAngle(UP, p.turn * .6);
+      bend(T.a, T.b, .42, .41, T.c, T.e); bone(L.thigh, T.a, T.e, .42); bone(L.shin, T.e, T.b, .41); L.shoe.position.copy(T.b); L.shoe.rotation.set(0, s * .22 + p.turn * .25, 0);
+      T.a.set(s * .232, .485, 0).applyQuaternion(T.q).add(p.hip);
+      if (i) T.b.copy(p.free).lerp(T.e.copy(p.hands).addScaledVector(p.dir, .08), p.grip); else T.b.copy(p.hands);
+      T.c.set(s * .75, -.7, -.35); bend(T.a, T.b, .3, .29, T.c, T.e); bone(A.upper, T.a, T.e, .3); bone(A.fore, T.e, T.b, .29); A.hand.position.copy(T.b);
+    }
+    T.d.copy(p.dir).normalize();
+    shaft.position.copy(p.hands).addScaledVector(T.d, -.12); shaft.quaternion.setFromUnitVectors(UP, T.d); shaft.scale.y = p.reach;
+    stub.position.copy(shaft.position).addScaledVector(T.d, p.reach); stub.quaternion.copy(shaft.quaternion);
+    mount.position.copy(stub.position); mount.quaternion.setFromUnitVectors(rest, T.d);
+    brows.forEach((b, i) => b.position.set(i ? -.08 : .08, .078 + p.brow * .035, .2)); gasp.visible = p.gasp > .5; smile.visible = !gasp.visible;
+  }
+
+  /* one swing plane, shared by every input: angle 0 is address, positive is backswing, negative is follow-through */
+  const pivot = v3(0, 1.32, .1), across = v3(), REACH = .6;
+  function swingPose(angle, shake = 0) {
+    const g = goal, down = Math.max(0, angle), up = Math.max(0, -angle);
+    rest.subVectors(strikeAt, pivot); const total = rest.length(); rest.divideScalar(total);
+    across.copy(X).addScaledVector(rest, -rest.x).normalize();
+    const hinge = down > 0 ? Math.min(down * .72, 1.45) : -Math.min(up * .55, 1.3), c = angle + hinge;
+    g.hands.copy(pivot).addScaledVector(rest, REACH * Math.cos(angle)).addScaledVector(across, -REACH * Math.sin(angle));
+    g.dir.copy(rest).multiplyScalar(Math.cos(c)).addScaledVector(across, -Math.sin(c));
+    g.reach = total - REACH + .12 - (club.attached ? 0 : .05); g.grip = 1;
+    g.lean = lerp(.42, .12, smooth(.6, 2.4, up)); g.spin = -down * .5 + up * .62; g.turn = -down * .2 + up * .55; g.side = -down * .03;
+    g.hip.set(up * .05 - down * .015 + shake, .905, -.12 + up * .03); g.nod = lerp(.62, -.05, smooth(.5, 1.8, up)); g.gaze = down * .06 + smooth(.5, 1.8, up) * 1.35;
+    g.footL.set(.2, .07, 0); g.footR.set(-.2 + smooth(.8, 2.2, up) * .06, .07 + smooth(.8, 2.2, up) * .05, 0); g.brow = down * .25; g.gasp = 0;
+  }
+  const POSES = {
+    address: g => swingPose(golfer.pull, golfer.shake),
+    lean: (g, t) => { g.hip.set(-.03, .92, 0); g.lean = -.02 + Math.sin(t * 1.7) * .008; g.side = .05; g.spin = g.turn = 0; g.nod = .02; g.gaze = Math.sin(t * .5) * .3; g.hands.set(.4, .99, .2); g.dir.set(.05, -1, .05); g.reach = 1.02; g.grip = 0; g.free.set(-.31, .97, .04); g.footL.set(.15, .07, .04); g.footR.set(-.17, .07, 0); g.brow = Math.max(0, Math.sin(t * .9)) * .3; g.gasp = 0; },
+    stare: (g, t) => { g.hip.set(0, .92, 0); g.lean = -.03; g.side = 0; g.spin = g.turn = 0; g.nod = -.2 + Math.sin(t * 5) * .025; g.gaze = 0; g.hands.set(.08, 1.18, .36); g.dir.set(.04, 1, .2); g.reach = .95; g.grip = 0; g.free.set(-.17, 1.02 + Math.sin(t * 7) * .02, .34); g.footL.set(.15, .07, 0); g.footR.set(-.15, .07, 0); g.brow = 1; g.gasp = 1; },
+    cheer: (g, t) => { const hop = Math.abs(Math.sin(t * 6.5)); g.hip.set(0, .9 + hop * .05, 0); g.lean = -.08; g.side = Math.sin(t * 6.5) * .1; g.spin = Math.sin(t * 3.2) * .25; g.turn = 0; g.nod = -.15; g.gaze = 0; g.hands.set(.36, 1.78 + hop * .06, .08); g.dir.set(.35, 1, 0); g.reach = .95; g.grip = 0; g.free.set(-.4, 1.76 + hop * .08, .08); g.footL.set(.17, .07 + hop * .14, 0); g.footR.set(-.17, .07 + hop * .14, 0); g.brow = .8; g.gasp = 0; },
+    slump: (g, t) => { g.hip.set(0, .89, -.05); g.lean = .26; g.side = 0; g.spin = g.turn = 0; g.nod = .5; g.gaze = Math.sin(t * 2.5) * .25; g.hands.set(.27, .72, .2); g.dir.set(.1, -.8, .3); g.reach = .95; g.grip = 0; g.free.set(-.27, .72, .18); g.footL.set(.14, .07, 0); g.footR.set(-.14, .07, 0); g.brow = -.4; g.gasp = 0; },
+    jog: (g, t) => { const a = t * 13, s = Math.sin(a), c = Math.cos(a); g.hip.set(0, .9 + Math.abs(c) * .04, 0); g.lean = .16; g.side = 0; g.spin = s * .2; g.turn = 0; g.nod = -.05; g.gaze = 0; g.hands.set(.3, .98, .12 - s * .12); g.dir.set(.1, .75, -.6); g.reach = .95; g.grip = 0; g.free.set(-.3, .98, .12 + s * .16); g.footL.set(.1, .07 + Math.max(0, c) * .2, s * .3); g.footR.set(-.1, .07 + Math.max(0, -c) * .2, -s * .3); g.brow = 0; g.gasp = 0; },
+  };
+
+  const club = { attached: true, kind: '', mount };
+  const golfer = {
+    root, head, club, pull: 0, shake: 0, pose: 'lean', t: 0, blink: 2, strike: null, arrive: 0,
+    /* stand so that a swing passes through `target` heading along `aim` */
+    stand(target, aim, land) {
+      const rx = Math.cos(aim), rz = Math.sin(aim), off = 1.06 * TALL;
+      root.position.set(target.x - rx * off - Math.sin(aim) * .3, 0, target.z - rz * off + Math.cos(aim) * .3); root.position.y = land.height(root.position.x, root.position.z); root.rotation.set(0, Math.PI / 2 - aim, 0);
+      root.updateMatrixWorld(); strikeAt.copy(target); root.worldToLocal(strikeAt); strikeAt.y = clamp(strikeAt.y, -.25, .55);
+    },
+    /* jogs the last few yards to the ball between shots; `arrive` counts down the seconds left */
+    jogIn(dt, aim, land) { this.arrive -= dt; const k = Math.max(0, this.arrive) * 6.5; this.pose = k ? 'jog' : 'address'; if (!k) return; root.position.x -= Math.sin(aim) * k; root.position.z += Math.cos(aim) * k; root.position.y = land.height(root.position.x, root.position.z); root.rotation.y = Math.PI - aim; },
+    /* returns a promise-like flag: hit flips to true on the frame the club meets the target */
+    swing() { this.strike = { t: 0, from: Math.max(.5, this.pull), hit: false }; this.pose = 'address'; },
+    update(dt) {
+      this.t += dt; this.blink -= dt; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3; lids.visible = this.blink < .11;
+      const s = this.strike;
+      if (s) {
+        s.t += dt; const T1 = .11 + s.from * .035;
+        const angle = s.t < T1 ? s.from * (1 - (s.t / T1) ** 2) : -2.5 * (1 - Math.exp(-(s.t - T1) * 9));
+        if (s.t >= T1) s.hit = true;
+        swingPose(angle); blend(s.hit && s.t > T1 + .5 ? ease(10, dt) : 1);
+        if (s.t > T1 + 1.1) { this.strike = null; this.pull = -2.5; }
+      } else { POSES[this.pose](goal, this.t); blend(ease(this.pose === 'address' ? 16 : 11, dt)); }
+      solve();
+      stub.visible = !club.attached;
+    },
+    snapTo(pose) { this.pose = pose; this.strike = null; POSES[pose](goal, this.t); blend(1); solve(); },
+  };
+  return golfer;
+}
+
+/* ───────────── light and air ───────────── */
+const HOURS = {
+  morning: { top: '#2f93dd', low: '#d8f0ee', sun: '#fff2cf', k: .74, sky: '#d6ebff', soil: '#b4c596', ambient: .62 },
+  noon: { top: '#1f7fd6', low: '#cdeaf4', sun: '#fff8e2', k: .82, sky: '#d2e8ff', soil: '#b4c596', ambient: .58 },
+  evening: { top: '#4a93bd', low: '#ffd6a3', sun: '#ffd193', k: .84, sky: '#ffe3cf', soil: '#c2b58a', ambient: .56 },
+};
+const PAINT = { roughA: '#58a63e', roughB: '#3f8a38', fairA: '#86cb4e', fairB: '#74bb45', greenA: '#b1e46d', greenB: '#a2d95f', sand: '#f3e0a6', cheese: '#ffd23f', shore: '#cdbb86', deep: '#1d6f86', water: '#35a7c4' };
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true, powerPreference: 'high-performance' });
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, .2, 1500);
+const sunLight = new THREE.DirectionalLight('#fff', 1), airLight = new THREE.HemisphereLight('#fff', '#8a6', .6);
+sunLight.position.copy(SUN); scene.add(sunLight, airLight); scene.fog = new THREE.Fog('#fff', 130, 620);
+const sheen = { uSun: { value: SUN }, uSunCol: { value: new Color() }, uSky: { value: new Color() }, uSoil: { value: new Color() }, uFog: { value: new Color() }, uTop: { value: new Color() }, uTime: { value: 0 } };
+
+const grain = (() => {                                    // small tiling noise used by grass and water
+  const n = 128, data = new Uint8Array(n * n * 4);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const at = (s, o) => { const x = i / n * s, z = j / n * s, a = Math.floor(x), b = Math.floor(z), u = smooth(0, 1, x - a), v = smooth(0, 1, z - b), h = (p, q) => hash((p % s) + o, (q % s) + o); return lerp(lerp(h(a, b), h(a + 1, b), u), lerp(h(a, b + 1), h(a + 1, b + 1), u), v); };
+    const k = (j * n + i) * 4; data[k] = 255 * (at(8, 1) * .5 + at(16, 50) * .3 + at(32, 90) * .2); data[k + 1] = 255 * at(64, 130); data[k + 2] = 255 * at(16, 210); data[k + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+})();
+const tone = name => ({ value: new Color(PAINT[name]) });
+const terrainMaterial = new THREE.ShaderMaterial({
+  uniforms: { ...sheen, uMask: { value: null }, uGrain: { value: grain }, uBox: { value: new THREE.Vector4() }, uWater: { value: WATERLINE }, uWet: { value: 0 }, uRoughA: tone('roughA'), uRoughB: tone('roughB'), uFairA: tone('fairA'), uFairB: tone('fairB'), uGreenA: tone('greenA'), uGreenB: tone('greenB'), uSand: { value: new Color() }, uShore: tone('shore'), uDeep: tone('deep') },
+  vertexShader: `varying vec3 vP; varying vec3 vN; void main(){ vP=position; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vN;
+    uniform sampler2D uMask,uGrain; uniform vec4 uBox; uniform float uWater,uWet; uniform vec3 uSun,uSunCol,uSky,uSoil,uFog,uRoughA,uRoughB,uFairA,uFairB,uGreenA,uGreenB,uSand,uShore,uDeep;
+    void main(){
+      float away=distance(vP,cameraPosition); vec4 m=texture2D(uMask,(vP.xz-uBox.xy)*uBox.zw);
+      vec3 big=texture2D(uGrain,vP.xz*.021).rgb, fine=texture2D(uGrain,vP.xz*.17).rgb;
+      float near=1.-smoothstep(25.,110.,away), soft=.006+away*.00022, rag=(fine.g-.5)*.03*near;
+      float stripe=smoothstep(-.12,.12,sin(vP.z*.62)), check=smoothstep(-.15,.15,sin(vP.x*1.35))*.5+smoothstep(-.15,.15,sin(vP.z*1.35))*.5, calm=1.-smoothstep(90.,260.,away);
+      vec3 c=mix(uRoughB,uRoughA,smoothstep(.3,.7,big.r)); c*=1.+(fine.g-.5)*.34*near+(fine.r-.5)*.16;
+      vec3 f=mix(uFairA,uFairB,stripe*calm+(1.-calm)*.5); f*=1.+(fine.g-.5)*.13*near;
+      c=mix(c,f,smoothstep(.5-soft,.5+soft,m.r+rag));
+      c=mix(c,uFairB*.93,smoothstep(.41-soft,.41+soft,m.g+rag));
+      vec3 g=mix(uGreenA,uGreenB,mix(.5,check,calm)); g*=1.+(fine.g-.5)*.05*near;
+      c=mix(c,g,smoothstep(.5-soft,.5+soft,m.g));
+      float s=smoothstep(.5-soft,.5+soft,m.b+rag*.5); vec3 sd=uSand*(1.+(fine.g-.5)*.1*near+(fine.b-.5)*.07); sd*=mix(.8,1.,smoothstep(.5,.56,m.b)); c=mix(c,sd,s);
+      float shore=uWet*smoothstep(uWater+.62,uWater+.3,vP.y+(fine.r-.5)*.3); c=mix(c,uShore,shore); c=mix(c,uDeep,uWet*smoothstep(uWater,uWater-1.4,vP.y));
+      vec3 n=normalize(vN); float lit=max(dot(n,uSun),0.)*(1.-m.a*.62);
+      c*=mix(uSoil,uSky,n.y*.5+.5)+uSunCol*lit;
+      gl_FragColor=vec4(mix(c,uFog,smoothstep(130.,620.,away)*.96),1.);
+    }`,
+});
+const waterMaterial = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { ...sheen, uGrain: { value: grain }, uWater: tone('water') },
+  vertexShader: `varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
+  fragmentShader: `precision highp float; varying vec3 vP; uniform sampler2D uGrain; uniform float uTime; uniform vec3 uWater,uFog,uTop,uSunCol;
+    void main(){ float a=texture2D(uGrain,vP.xz*.035+vec2(uTime*.012,uTime*.008)).r, b=texture2D(uGrain,vP.xz*.05-vec2(uTime*.01,uTime*.014)).b; float w=a+b, away=distance(vP,cameraPosition);
+      float view=1.-normalize(cameraPosition-vP).y; vec3 c=mix(uWater,mix(uFog,uTop,.35),view*view*.62); c+=smoothstep(1.13,1.19,w)*.32; c-=smoothstep(.86,.8,w)*.05;
+      gl_FragColor=vec4(mix(c,uFog,smoothstep(130.,620.,away)),mix(.8,.95,view)); }`,
+});
+const sky = new Mesh(new THREE.SphereGeometry(1200, 24, 12), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: sheen, vertexShader: `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `precision highp float; varying vec3 vD; uniform vec3 uTop,uFog,uSun,uSunCol; void main(){ vec3 d=normalize(vD); float h=smoothstep(-.02,.52,d.y); float s=max(dot(d,normalize(vec3(-.42,.34,-.84))),0.); gl_FragColor=vec4(mix(uFog,uTop,pow(h,.7))+uSunCol*(pow(s,420.)*1.2+pow(s,14.)*.17),1.); }`,
+}));
+sky.renderOrder = -2; scene.add(sky);
+
+/* ───────────── instanced crowds of one shape ───────────── */
+const _m = new Matrix4(), _q = new Quaternion(), _s = v3(), _p = v3(), _c = new Color(), _e = new THREE.Euler(), WHITE = new Color(1, 1, 1), CROWD = CLAY.clone(), LEAF = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+function flock(geo, mat, max, parent = scene) {
+  const mesh = new InstancedMesh(geo, mat, max); mesh.setColorAt(0, _c.set('#fff')); mesh.instanceColor.array.fill(1); mesh.frustumCulled = false; mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); parent.add(mesh);
+  return {
+    mesh, clear() { mesh.count = 0; },
+    put(matrix, colour) { if (mesh.count >= max) return; mesh.setMatrixAt(mesh.count, matrix); mesh.setColorAt(mesh.count, colour || WHITE); mesh.count++; },
+    place(x, y, z, size = 1, yaw = 0, colour, sy) { this.put(_m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _s.set(size, sy ?? size, size)), colour && _c.set(colour)); },
+    done() { mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true; },
+  };
+}
+const discTexture = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(10,40,20,.62)'); r.addColorStop(.55, 'rgba(10,40,20,.4)'); r.addColorStop(1, 'rgba(10,40,20,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const flatDisc = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+const blobs = flock(flatDisc, new THREE.MeshBasicMaterial({ map: discTexture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 220);
+blobs.mesh.renderOrder = 1;
+const _t = v3();
+function shadow(land, x, y, z, w, l = w, yaw = 0) {      // soft shadow laid on the slope, sliding down-sun with height
+  const g = land.height(x, z), h = Math.max(0, y - g), sx = x - SUN.x / SUN.y * h - SUN.x * w * .5, sz = z - SUN.z / SUN.y * h - SUN.z * w * .5;
+  const gy = land.height(sx, sz); if (land.wetHole && gy < WATERLINE) return;
+  land.slope(sx, sz, _t); _q.setFromUnitVectors(UP, _t.set(-_t.x, 1, -_t.z).normalize()).multiply(_quat.setFromAxisAngle(UP, yaw));
+  const k = 1 / (1 + h * .05); blobs.put(_m.compose(_p.set(sx, gy + .05, sz), _q, _s.set(w * k, 1, l * k)));
+}
+const _quat = new Quaternion();
+
+/* ───────────── scenery that never changes: peaks and goat-shaped clouds ───────────── */
+const horizon = new Group(); scene.add(horizon);
+{
+  const r = rng(5), peaks = [];
+  const cone = (x, z, w, h, snow, base) => {
+    const g = new THREE.ConeGeometry(w, h, 9, 6).toNonIndexed(), P = g.attributes.position, col = [], c = new Color(), seed = r() * 90;
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i) / h + .5, k = 1 + (noise(P.getX(i) * .045 + seed, P.getZ(i) * .045 + y * 5) - .5) * .75 * (1 - y * .7); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); P.setY(i, P.getY(i) + (noise(P.getX(i) * .06, P.getZ(i) * .06 + seed) - .5) * h * .13 * (y < .95 ? 1 : 0)); }
+    g.computeVertexNormals();
+    for (let i = 0; i < P.count; i += 3) { const y = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3 / h + .5, n = noise(i * .7, seed), lit = clamp(g.attributes.normal.getX(i) * -.6 + g.attributes.normal.getZ(i) * .5 + .45); c.set(snow && y + n * .16 > .56 ? '#f6fbff' : base).multiplyScalar(lerp(.74, 1.06, lit)); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.translate(x, h / 2 - 34, z); peaks.push(g);
+  };
+  for (let i = 0; i < 15; i++) { const a = i / 15 * TAU + r() * .2, d = 640 + r() * 120; cone(Math.sin(a) * d, -Math.cos(a) * d, 150 + r() * 90, 190 + r() * 170, true, '#8fb3cf'); }
+  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + r() * .3, d = 470 + r() * 60; cone(Math.sin(a) * d, -Math.cos(a) * d, 130 + r() * 70, 72 + r() * 56, false, '#7fb39a'); }
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  peaks.forEach(g => { const m = new Mesh(g, mat); m.renderOrder = -1; horizon.add(m); });
+  horizon.userData.tint = mat.color;
+  const puffs = flock(ball(9, 7), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#8fa9ba', fog: false }), 130, horizon);
+  const goatish = [[0, 0, 13, 7], [-9, 1, 8, 7], [9, 1, 8, 7], [16, 9, 5, 6], [21, 13, 6.5, 4.5], [27, 11, 4, 3], [19, 19, 1.8, 4], [-8, -8, 2.6, 6], [-3, -8, 2.4, 5], [7, -8, 2.6, 6], [12, -8, 2.4, 5], [-17, 6, 2.6, 3.4]];
+  for (let i = 0; i < 9; i++) { const a = -2.2 + i * .56 + r() * .25, d = 520 + r() * 90, y = 150 + r() * 120, k = 1.8 + r() * 1.5, flip = r() < .5 ? -1 : 1; for (const [x, dy, w, h] of goatish) puffs.put(_m.compose(_p.set(Math.sin(a) * d + Math.cos(a) * x * k * flip, y + dy * k, -Math.cos(a) * d + Math.sin(a) * x * k * flip), _q.setFromAxisAngle(UP, -a), _s.set(w * k, h * k, 5 * k))); }
+  puffs.done(); horizon.userData.puffs = puffs.mesh;
+}
+
+/* ───────────── building one hole ───────────── */
+const treeGeo = {
+  pine: sculpt([[tube(.2, .34, 7), '#7a5236', [0, .8, 0], [1, 1.9, 1]], ...[[2.1, 2.7, 1.9], [1.7, 2.5, 3.4], [1.25, 2.3, 4.9], [.75, 1.9, 6.3]].map(([r, h, y], i) => [new THREE.ConeGeometry(1, 1, 9), p => new Color('#2f7a43').lerp(new Color('#5da84e'), clamp((p.y - 1.5) / 6 + (Math.hypot(p.x, p.z) > r * .8 ? .18 : -.12))), [0, y, 0], [r, h, r], [0, i * .7, 0]])]),
+  leafy: sculpt([[tube(.17, .32, 7), '#86603f', [0, 1.3, 0], [1, 2.8, 1]], ...[[0, 4.3, 0, 1.9], [1.05, 3.6, .3, 1.35], [-1, 3.7, -.3, 1.4], [.1, 3.5, 1, 1.3], [0, 3.6, -1.05, 1.25], [.3, 5.5, -.2, 1.25]].map(([x, y, z, r], i) => [i ? ball(7, 5) : ball(9, 7), p => new Color('#4a9a3e').lerp(new Color('#9ad05a'), clamp((p.y - 2.5) / 4)), [x, y, z], [r, r * .92, r]])]),
+};
+const bladeGeo = (() => { const pos = [], nor = [], col = []; for (let i = 0; i < 4; i++) { const a = i * 1.7, x = Math.cos(a) * .1, z = Math.sin(a) * .1, w = .05; pos.push(x - w, 0, z, x + w, 0, z + .02, x * 2.6, .34 + i * .05, z * 2.6); for (let k = 0; k < 3; k++) nor.push(0, 1, 0); col.push(.7, .7, .7, .7, .7, .7, 1.15, 1.15, 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; })();
+const petalGeo = sculpt([[new THREE.CircleGeometry(1, 6), '#ffffff', [0, .23, 0], .1, [-Math.PI / 2, 0, 0]], [new THREE.CircleGeometry(1, 5), '#ffc21a', [0, .25, 0], .042, [-Math.PI / 2, 0, 0]]]);
+const chaletGeo = () => sculpt([[box(), '#fbf4e4', [0, 1.7, 0], [9, 3.4, 6.5]], [box(), '#8a5733', [0, 4.3, 0], [9.3, 2, 6.8]], ...[-1, 1].map(s => [box(), '#a8432f', [0, 6.1, s * 2.2], [11, .3, 5.7], [s * .62, 0, 0]]), [box(), '#8a5733', [0, 5.8, 0], [9, 1.9, 2.6]], [box(), '#5d3820', [0, 1.2, 3.27], [1.3, 2.4, .1]],
+  ...[-3, 3].flatMap(x => [[box(), '#8a5733', [x, 1.9, 3.26], [1.7, 1.5, .1]], [box(), '#9fd4ea', [x, 1.9, 3.3], [1.35, 1.15, .1]], [box(), '#8a5733', [x, 1, 3.5], [1.9, .3, .4]], ...[-.6, -.2, .2, .6].map(d => [ball(6, 5), '#e23a2e', [x + d, 1.25, 3.5], .2])]), ...[-3, 0, 3].flatMap(x => [[box(), '#9fd4ea', [x, 4.2, 3.42], [1.1, 1, .1]]]), [box(), '#6e4326', [0, 3.25, 4], [9.3, .16, 1.4]], ...Array.from({ length: 19 }, (_, i) => [box(), '#8a5733', [-4.5 + i * .5, 3.7, 4.6], [.1, .8, .08]]), [box(), '#6e4326', [0, 4.15, 4.6], [9.3, .1, .14]]]);
+const cartGeo = () => sculpt([[box(), '#fffaf0', [0, .62, 0], [1.3, .4, 2.4]], [box(), '#e23a2e', [0, .8, .9], [1.3, .5, .6]], [box(), '#f0dfc0', [0, .95, -.35], [1.1, .2, .6]], [box(), '#f0dfc0', [0, 1.35, -.68], [1.1, .7, .16]], [box(), '#fffaf0', [0, 2.4, -.1], [1.5, .1, 2.1]], ...[-1, 1].flatMap(x => [[tube(.03, .03, 6), '#5a6166', [x * .65, 1.6, .8], [1, 1.6, 1]], [tube(.03, .03, 6), '#5a6166', [x * .65, 1.6, -1], [1, 1.6, 1]], ...[-1, 1].map(z => [tube(.32, .32, 12), '#2a2f33', [x * .62, .34, z * .75], [1, .22, 1], [0, 0, Math.PI / 2]])])]);
+
+function signTexture(text) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 300;
+  g.fillStyle = '#9b6a3f'; g.fillRect(0, 0, 512, 300); g.fillStyle = '#8a5a33'; for (let i = 0; i < 4; i++) g.fillRect(0, 72 * i + 70, 512, 4);
+  g.fillStyle = '#fffef8'; g.beginPath(); g.moveTo(34, 16); g.arcTo(496, 16, 496, 284, 18); g.arcTo(496, 284, 16, 284, 18); g.arcTo(16, 284, 16, 16, 18); g.arcTo(16, 16, 496, 16, 18); g.fill();
+  g.fillStyle = '#12331f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let size = 74; size > 30; size -= 4) {
+    g.font = `700 ${size}px Rubik, system-ui, sans-serif`; const lines = []; let line = '';
+    for (const w of text.split(' ')) { const next = line ? line + ' ' + w : w; if (g.measureText(next).width > 430 && line) { lines.push(line); line = w; } else line = next; } lines.push(line);
+    if (lines.length * size * 1.1 < 240 && lines.every(l => g.measureText(l).width <= 440)) { lines.forEach((l, i) => g.fillText(l, 256, 152 + (i - (lines.length - 1) / 2) * size * 1.1)); break; }
+  }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+
+const world = {
+  land: null, group: null, flag: null,
+  build(hole) {
+    if (this.group) { scene.remove(this.group); this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.own) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); if (o.material !== CLAY && o.material !== terrainMaterial && o.material !== waterMaterial) o.material.dispose(); } }); terrainMaterial.uniforms.uMask.value?.dispose(); }
+    const land = this.land = survey(hole), root = this.group = new Group(), r = land.rand; scene.add(root);
+    const own = (geo, mat, parent = root) => { const m = new Mesh(geo, mat); m.userData.own = true; parent.add(m); return m; };
+    const hour = HOURS[hole.hour];
+    sunLight.color.set(hour.sun); sunLight.intensity = hour.k; airLight.color.set(hour.sky); airLight.groundColor.set(hour.soil); airLight.intensity = hour.ambient; scene.fog.color.set(hour.low);
+    sheen.uSunCol.value.set(hour.sun).multiplyScalar(hour.k); sheen.uSky.value.set(hour.sky).multiplyScalar(hour.ambient); sheen.uSoil.value.set(hour.soil).multiplyScalar(hour.ambient); sheen.uFog.value.set(hour.low); sheen.uTop.value.set(hour.top);
+    horizon.userData.tint.set('#fff').lerp(_c.set(hour.low), .34); const { box: b, W, grid } = land; horizon.position.set(b.x + b.nx * b.cell / 2, 0, b.z + b.nz * b.cell / 2);
+
+    /* terrain mesh, its rim pushed out to meet the hills */
+    const pos = new Float32Array(grid.length * 3), nor = new Float32Array(grid.length * 3), idx = new Uint32Array(b.nx * b.nz * 6); let q = 0;
+    for (let j = 0; j <= b.nz; j++) for (let i = 0; i <= b.nx; i++) {
+      const k = j * W + i, x = b.x + i * b.cell, z = b.z + j * b.cell, rimX = i === 0 ? -1 : i === b.nx ? 1 : 0, rimZ = j === 0 ? -1 : j === b.nz ? 1 : 0, rim = rimX || rimZ;
+      land.slope(x, z, _t); _t.set(-_t.x, 1, -_t.z).normalize(); pos.set([x + rimX * 420, grid[k] + (rim ? 14 : 0), z + rimZ * 420], k * 3); nor.set([_t.x, _t.y, _t.z], k * 3);
+      if (i < b.nx && j < b.nz) { idx.set([k, k + W, k + 1, k + 1, k + W, k + W + 1], q); q += 6; }
+    }
+    const ground = new THREE.BufferGeometry(); ground.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ground.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); ground.setIndex(new THREE.BufferAttribute(idx, 1));
+    own(ground, terrainMaterial).frustumCulled = false;
+
+    /* paint: distance to each edge, one texel per yard, sharpened in the shader; alpha carries tree shade */
+    const mw = Math.round(b.nx * b.cell), mh = Math.round(b.nz * b.cell), mask = new Uint8Array(mw * mh * 4), code = d => 255 * clamp(.5 - d / 16);
+    for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) { const x = b.x + i + .5, z = b.z + j + .5, k = (j * mw + i) * 4; mask[k] = code(land.edge.fairway(x, z)); mask[k + 1] = code(land.edge.green(x, z)); mask[k + 2] = code(land.edge.sand(x, z)); }
+    const shade = (x, z, len, wide) => { const ex = -SUN.x * len, ez = -SUN.z * len, L2 = ex * ex + ez * ez; for (let j = Math.floor(Math.min(z, z + ez) - wide - b.z); j <= Math.max(z, z + ez) + wide - b.z; j++) for (let i = Math.floor(Math.min(x, x + ex) - wide - b.x); i <= Math.max(x, x + ex) + wide - b.x; i++) { if (i < 0 || j < 0 || i >= mw || j >= mh) continue; const px = b.x + i + .5 - x, pz = b.z + j + .5 - z, t = clamp((px * ex + pz * ez) / L2), d = Math.hypot(px - ex * t, pz - ez * t), k = (j * mw + i) * 4 + 3; mask[k] = Math.max(mask[k], 255 * smooth(wide, wide * .45, d) * (1 - t * .25)); } };
+    for (const t of land.trees) shade(t.x, t.z, 6.5 * t.s, (t.pine ? 1.9 : 2.3) * t.s);
+    if (hole.clubhouse) shade(hole.clubhouse[0], -hole.clubhouse[1], 9, 5);
+    if (hole.giant) shade(hole.giant[0], -hole.giant[1], 12, 7);
+    const paint = new THREE.DataTexture(mask, mw, mh, THREE.RGBAFormat); paint.minFilter = paint.magFilter = THREE.LinearFilter; paint.needsUpdate = true;
+    const U = terrainMaterial.uniforms; U.uMask.value = paint; U.uBox.value.set(b.x, b.z, 1 / mw, 1 / mh); U.uWet.value = land.wetHole ? 1 : 0; U.uSand.value.set(hole.cheese ? PAINT.cheese : PAINT.sand);
+    if (land.wetHole) { const w = own(new THREE.PlaneGeometry(b.nx * b.cell, b.nz * b.cell).rotateX(-Math.PI / 2), waterMaterial); w.position.set(b.x + b.nx * b.cell / 2, WATERLINE, b.z + b.nz * b.cell / 2); w.renderOrder = 2; }
+
+    /* trees, tufts, flowers */
+    this.woods = [true, false].map(pine => { const list = land.trees.filter(t => t.pine === pine), f = flock(treeGeo[pine ? 'pine' : 'leafy'], CROWD, list.length || 1, root); list.forEach(t => { t.slot = [f, f.mesh.count]; f.place(t.x, t.y, t.z, t.s, t.turn, new Color(1, 1, 1).lerp(new Color(pine ? '#a9d8b0' : '#ffe08a'), t.tint * .5)); }); f.done(); return f; });
+    const tufts = flock(bladeGeo, LEAF, 1500, root), blooms = flock(petalGeo, CROWD, 420, root);
+    for (let i = 0; i < 9000 && tufts.mesh.count < 1500; i++) { const s = r() * land.length, a = land.pointAt(s), side = (r() - .5) * 2 * (hole.width + 26), x = a.x - a.dz * side, z = a.z + a.dx * side + (r() - .5) * 20; if (land.surface(x, z) === 'rough' && land.edge.path(x, z) < 46) tufts.place(x, land.height(x, z) - .03, z, .7 + r() * .9, r() * TAU, pick(['#5aa83f', '#6fbb48', '#4a9638'], r())); }
+    for (let i = 0; i < 80; i++) { const a = land.pointAt(r() * land.length), side = (r() < .5 ? -1 : 1) * (hole.width + 2 + r() * 26), cx = a.x - a.dz * side, cz = a.z + a.dx * side + (r() - .5) * 24, colour = pick(['#ffffff', '#ffffff', '#ffd34d', '#ff8fa3', '#8fb8ff'], r()); for (let k = 0; k < 6; k++) { const x = cx + (r() - .5) * 3.5, z = cz + (r() - .5) * 3.5; if (land.surface(x, z) === 'rough') blooms.place(x, land.height(x, z), z, 1 + r() * .7, r() * TAU, colour); } }
+    tufts.done(); blooms.done();
+
+    /* tee, cup, flag */
+    own(sculpt([[ball(10, 8), '#e23a2e', [-2.5, 0, 0], .15], [ball(10, 8), '#e23a2e', [2.5, 0, 0], .15]]), CLAY).position.set(0, land.height(0, 0) + .12, 1.6);
+    const cup = new Group(); cup.position.copy(land.cup); root.add(cup); land.slope(land.cup.x, land.cup.z, _t); cup.quaternion.setFromUnitVectors(UP, _t.set(-_t.x, 1, -_t.z).normalize());
+    const hoop = (r0, r1, colour, y) => { const m = own(new THREE.RingGeometry(r0, r1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: colour, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), cup); m.position.y = y; m.renderOrder = 1; };
+    hoop(0, CUP, '#0e2417', .025); hoop(CUP * .55, CUP * .98, '#1d3f29', .03); hoop(CUP * .96, CUP * 1.12, '#fffef8', .035);
+    own(sculpt([[tube(.05, .05, 8), p => Math.floor(p.y * 1.25) % 2 ? '#e23a2e' : '#fffef8', [0, 2.7, 0], [1, 5.4, 1]], [ball(8, 6), '#ffc934', [0, 5.45, 0], .11]]), CLAY, cup);
+    const cloth = new THREE.PlaneGeometry(2.3, 1.4, 10, 3).translate(1.15, 0, 0); this.flag = own(cloth, new THREE.MeshLambertMaterial({ color: '#e23a2e', emissive: '#7a1510', side: THREE.DoubleSide }), cup); this.flag.position.y = 4.6; this.flag.userData.rest = cloth.attributes.position.array.slice(); this.cup = cup;
+
+    /* boards, clubhouse, cart */
+    for (const [x, d, text] of hole.signs || []) {
+      const s = new Group(), near = land.pointAt(Math.max(0, land.along(x, -d).s - 26)); s.position.set(x, land.height(x, -d), -d); s.rotation.y = Math.atan2(near.x - x, near.z + d); root.add(s);
+      own(sculpt([[tube(.07, .08, 7), '#6e4326', [-.9, .9, -.15], [1, 1.9, 1]], [tube(.07, .08, 7), '#6e4326', [.9, .9, -.15], [1, 1.9, 1]], [box(), '#7d4f2c', [0, 1.55, -.04], [2.56, 1.56, .1]]]), CLAY, s);
+      const face = own(new THREE.PlaneGeometry(2.46, 1.44), new THREE.MeshLambertMaterial({ map: signTexture(text), emissive: '#333' }), s); face.position.set(0, 1.55, .03);
+    }
+    if (hole.clubhouse) { const [x, d] = hole.clubhouse, c = own(chaletGeo(), CLAY), toward = d > 100 ? land.cup : { x: 0, z: 6 }; c.position.set(x, land.height(x, -d) - .3, -d); c.rotation.y = Math.atan2(toward.x - x, toward.z + d); this.chalet = c; c.updateMatrixWorld(); land.posts.push({ x, z: -d, r: 5, top: c.position.y + 6 }); } else this.chalet = null;
+    this.cart = hole.cart ? own(cartGeo(), CLAY) : null;
+    return land;
+  },
+  /* fell (visually) any tree standing between the lens and the player */
+  clearView(from, to) {
+    for (const t of this.land.trees) {
+      const dx = to.x - from.x, dz = to.z - from.z, L2 = dx * dx + dz * dz || 1, k = clamp(((t.x - from.x) * dx + (t.z - from.z) * dz) / L2, -.6, .95), d = Math.hypot(t.x - from.x - dx * k, t.z - from.z - dz * k), hide = d < 2.7 * t.s;
+      if (hide !== !!t.hidden) { t.hidden = hide; const [f, i] = t.slot; f.mesh.setMatrixAt(i, _m.compose(_p.set(t.x, t.y, t.z), _q.setFromAxisAngle(UP, t.turn), _s.setScalar(hide ? .0001 : t.s))); f.done(); }
+    }
+  },
+  update(dt, t, wind) {
+    sheen.uTime.value = t; sky.position.copy(camera.position);
+    const P = this.flag.geometry.attributes.position, R = this.flag.userData.rest;
+    for (let i = 0; i < P.count; i++) { const x = R[i * 3]; P.setZ(i, Math.sin(x * 3.2 - t * 7) * .13 * x); P.setY(i, R[i * 3 + 1] * (1 - x * .12) + Math.sin(x * 2 - t * 5) * .04 * x); }
+    P.needsUpdate = true; this.flag.rotation.y = Math.atan2(-wind.z, wind.x || 1) + Math.sin(t * .7) * .15;
+  },
+};
+
+/* ───────────── the management ─────────────
+   Every goat is one record; the whole herd is redrawn each frame from those records in about ten draws. */
+const herd = (() => {
+  const g = goatParts(), MAX = 190, goats = [], M = new Matrix4(), H = new Matrix4(), L = new Matrix4();
+  const FAR = 34, kit = { farBody: flock(g.farBody, CROWD, MAX), farHead: flock(g.farHead, CROWD, MAX), body: flock(g.body, CROWD, MAX), pied: flock(g.pied, CROWD, MAX), head: flock(g.head, CROWD, MAX), face: flock(g.face, CROWD, MAX), horns: flock(g.horns, CROWD, MAX), ramHorns: flock(g.ramHorns, CROWD, 16), leg: flock(g.leg, CROWD, MAX * 4), vest: flock(g.vest, CROWD, 24), cap: flock(g.cap, CROWD, 24), crown: flock(g.crown, CROWD, 2), bag: flock(g.bag, CROWD, 2), float: flock(g.float, CROWD, 16) };
+  let land = null, partying = 0;
+
+  function add(role, x, z, more = {}) {
+    const goat = { role, x, z, y: land.height(x, z), yaw: Math.random() * TAU, size: .82 + Math.random() * .36, coat: new Color(pick(COATS)), pied: Math.random() < .3, act: 'graze', wait: Math.random() * 6, speed: 0, gait: Math.random() * 9, nod: 0, turn: 0, lean: 0, home: { x, z }, cool: 0, seed: Math.random() * 9, wear: [], solid: true, ...more };
+    if (more.coat) goat.coat = new Color(more.coat); goats.push(goat); return goat;
+  }
+  const spot = (test, tries = 60) => { for (let i = 0; i < tries; i++) { const p = test(); if (p && land.open(p.x, p.z, .6) && Math.hypot(p.x, p.z) > 6 && !land.posts.some(o => Math.hypot(o.x - p.x, o.z - p.z) < o.r + .8)) return p; } return null; };
+  const beside = (s, off) => { const a = land.pointAt(s); return { x: a.x - a.dz * off, z: a.z + a.dx * off }; };
+  const R = (a, b) => a + Math.random() * (b - a), side = () => Math.random() < .5 ? -1 : 1;
+
+  function populate(l) {
+    land = l; goats.length = 0; partying = 0; const { hole } = l, h = hole.herd, w = hole.width;
+    for (let i = 0; i < h.graze; i++) { const p = spot(() => beside(R(.08, 1) * l.length, (Math.random() < .34 ? R(-w, w) : side() * R(w, w + 24)))); if (p) add('graze', p.x, p.z, i < 5 ? { wear: ['cap'] } : i % 4 === 0 ? { size: R(.5, .62) } : {}); }
+    for (let i = 0; i < h.gallery; i++) {
+      const p = spot(() => { const k = i / h.gallery; if (k < .55) { const a = R(-.6, Math.PI + .6), r = R(4, 9); return { x: l.green.x + Math.cos(a) * (l.green.rx + r), z: l.green.z - Math.sin(a) * (l.green.rz + r) }; } return k < .85 ? beside(R(.15, .9) * l.length, side() * (w + R(2, 6))) : { x: side() * R(6, 12), z: R(-12, 9) }; });
+      if (p) add('gallery', p.x, p.z, { act: 'watch', wear: i % 6 === 0 ? ['vest', 'cap'] : i % 6 === 1 ? ['vest'] : [] });
+    }
+    for (let i = 0; i < h.ram; i++) { const p = spot(() => beside(lerp(.25, .92, (i + .5) / h.ram) * l.length, R(-w, w))); if (p) add('ram', p.x, p.z, { size: 1.32, coat: pick(['#4a3a30', '#3a3634', '#6b4a33']), pied: false }); }
+    (h.cross || []).forEach((d, row) => { for (let i = 0; i < 6; i++) add('cross', -34 + i * 11.5 + row * 4, -d - R(-1, 1), { dir: row % 2 ? -1 : 1, act: 'cross', pace: 2.4 + row * .25, size: i % 3 ? 1 : .6 }); });
+    for (let i = 0; i < (h.float || 0); i++) for (let k = 0; k < 200; k++) { const o = pick([...l.pond, ...l.moat]) || { x: R(-40, 40), z: -88, rx: 1, rz: 12 }, x = l.river.length ? o.x : o.x + R(-1, 1) * o.rx, z = o.z + R(-1, 1) * Math.max(o.rz, o.rx * (l.moat.length ? 1 : 0)); if (l.edge.water(x, z) < -4.5 && !goats.some(q => Math.hypot(q.x - x, q.z - z) < 4)) { add('float', x, z, { act: 'float', solid: true }); break; } }
+    for (let i = 0; i < (h.island || 0); i++) { const a = R(0, TAU), x = l.green.x + Math.cos(a) * (l.green.rx + 1.6), z = l.green.z + Math.sin(a) * (l.green.rz + 1.6); if (l.height(x, z) > WATERLINE + .5) add('gallery', x, z, { act: 'watch', wear: ['vest'] }); }
+    const gold = spot(() => beside(R(.35, .72) * l.length, side() * R(2, w - 2)), 200) || spot(() => beside(R(.2, .9) * l.length, side() * R(w, w + 6)), 200); if (gold) add('golden', gold.x, gold.z, { coat: '#ffcf3a', pied: false, size: 1.15, act: 'proud', wear: ['crown'] });
+    for (const t of l.trees.filter(t => !t.pine && l.edge.path(t.x, t.z) < 34).slice(0, 5)) add('perch', t.x, t.z, { act: 'perch', y: t.y + 6.15 * t.s, solid: false, size: .9 });
+    if (world.chalet) for (const [x, y, z] of [[-3, 7.7, 0], [1.5, 7.7, 0], [3.8, 3.35, 4.1], [-1, 3.35, 4.1]]) { const p = world.chalet.localToWorld(v3(x, y, z)); add('perch', p.x, p.z, { act: 'perch', y: p.y, solid: false, wear: y < 4 ? ['cap'] : [] }); }
+    if (world.cart) add('driver', 0, 0, { act: 'drive', wear: ['cap'], coat: '#fffaf0', size: .9, way: 0, dir: 1 });
+    if (hole.giant) { const [x, d] = hole.giant, z = -d, k = 11; const G = add('giant', x, z, { size: k, coat: '#fffaf0', pied: false, yaw: Math.PI / 2, act: 'giant', solid: false }); G.y = l.height(x, z) - .4; for (const [hx, hz] of HIPS) l.posts.push({ x: x + hz * k, z: z - hx * k, r: .085 * k, top: G.y + .6 * k, giant: true }); l.belly = { x, y: G.y + .87 * k, z, rx: .66 * k, ry: .36 * k, rz: .36 * k }; }
+    this.lunch = add('lunch', 3.3, -3.6, { act: 'watch', coat: '#fffaf0', size: 1.05, pied: true, yaw: -.8, solid: false });
+    this.caddie = add('caddie', -4, 2, { act: 'wait', coat: '#e9e2d6', pied: false, wear: ['bag', 'cap'], solid: false, size: 1.05 });
+  }
+  /* the welcoming committee on the title screen */
+  function pose(l) {
+    populate.call(api, l); for (let i = goats.length; i--;) if (Math.hypot(goats[i].x, goats[i].z) < 26 && goats[i].role !== 'perch') goats.splice(i, 1);
+    for (const [x, z, yaw, size, more] of [[-1.55, .3, .5, 1, { wear: ['bag', 'cap'] }], [1.5, .15, -.5, .95, {}], [2.5, -2.2, -.3, 1.1, { wear: ['vest'] }], [-2.6, -2.4, .3, 1.05, {}], [.9, -3.5, 0, 1, { wear: ['vest', 'cap'] }], [-1, -4, .1, 1.1, {}], [-4.2, -5.5, .4, 1, {}], [4, -5.5, -.4, 1, {}], [-2.2, -7.5, .2, 1, {}], [2.2, -8, -.2, 1.3, { ram: 1 }], [-.95, 1.7, .75, .52, {}], [1.15, 1.9, -.7, .5, {}]]) add(more.ram ? 'ram' : 'gallery', x, z, { yaw, size, act: 'watch', still: true, ...more });
+    [-9, -7, 8, 10, 6, -12, 13].forEach((x, i) => add('graze', x, -14 - i * 4));
+  }
+
+  const walk = (q, x, z, speed, dt) => { const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(6, dt); q.speed = lerp(q.speed, speed, ease(6, dt)); const s = Math.min(q.speed * dt, d); q.x += Math.sin(q.yaw) * s; q.z += Math.cos(q.yaw) * s; return d; };
+  function update(dt, t, eye) {                            // eye = {at: what they stare at, live: it is moving, still: where not to stand}
+    partying = Math.max(0, partying - dt);
+    for (const q of goats) {
+      q.cool = Math.max(0, q.cool - dt); q.wait -= dt; const dx = eye.at.x - q.x, dz = eye.at.z - q.z, near = Math.hypot(dx, dz); let nod = 0, turn = 0, hop = 0, pace = 0;
+      const look = () => { turn = clamp(wrap(Math.atan2(dx, dz) - q.yaw), -1.25, 1.25); nod = clamp(-Math.atan2(eye.at.y - q.y - 1.4 * q.size, near), -1, .6); };
+      if (partying && q.act !== 'giant' && q.act !== 'drive' && q.act !== 'float') { hop = Math.abs(Math.sin(t * 7 + q.seed)) * .42 * q.size; nod = Math.sin(t * 14 + q.seed) * .35; turn = Math.sin(t * 5 + q.seed) * .4; if (q.role !== 'perch') q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(3, dt); }
+      else if (q.act === 'flee') { pace = 5.6; q.x += Math.sin(q.yaw) * pace * dt; q.z += Math.cos(q.yaw) * pace * dt; hop = Math.abs(Math.sin(q.gait * .5)) * .25; if (q.wait < 0 || !land.open(q.x + Math.sin(q.yaw) * 2, q.z + Math.cos(q.yaw) * 2, .5)) { q.act = q.role === 'gallery' ? 'watch' : 'graze'; q.wait = 1; } }
+      else if (q.act === 'go') { const d = walk(q, q.goal.x, q.goal.z, q.goal.speed || 2.6, dt); pace = q.speed; if (d < (q.goal.near || .3)) { const f = q.goal.then; q.act = 'watch'; f && f(q); } }
+      else if (q.act === 'eat') nod = 2.05 + Math.sin(t * 16) * .09;
+      else if (q.act === 'chew') { look(); nod = -.25 + Math.sin(t * 13) * .12; }
+      else if (q.act === 'cross') { q.yaw += wrap((q.dir > 0 ? Math.PI / 2 : -Math.PI / 2) - q.yaw) * ease(5, dt); pace = q.pace; q.x += q.dir * pace * dt; const mid = 4; if ((q.x - mid) * q.dir > 34) q.x -= q.dir * 68; if (eye.live && near < 25) look(); }
+      else if (q.act === 'float') { q.yaw += dt * .12 * (q.seed > 4.5 ? 1 : -1); look(); hop = Math.sin(t * 1.5 + q.seed) * .08; }
+      else if (q.act === 'drive') { q.way += dt * 7 * q.dir; if (q.way > land.length - 26 || q.way < 14) { q.dir *= -1; q.way = clamp(q.way, 14, land.length - 26); } const a = beside(q.way, land.hole.width * .55), b = beside(q.way + q.dir * 2, land.hole.width * .55), c = world.cart; q.yaw += wrap(Math.atan2(b.x - a.x, b.z - a.z) - q.yaw) * ease(3, dt); const gy = land.height(a.x, a.z); c.position.set(a.x, gy, a.z); c.rotation.y = q.yaw; q.x = a.x - Math.sin(q.yaw) * .42; q.z = a.z - Math.cos(q.yaw) * .42; q.y = gy + .72; look(); }
+      else if (q.act === 'giant') { nod = 1.5 + Math.sin(t * .8) * .1; if (q.wait > 0 && q.cool) nod = -.4; }
+      else if (q.act === 'proud') { q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(1.5, dt); nod = -.18 + Math.sin(t * 2) * .05; if (q.wait < 0) { q.wait = 4; } }
+      else if (q.act === 'charge') { const d = walk(q, eye.at.x, eye.at.z, 9, dt); pace = 9; nod = .75; if (!eye.live || d > 16 || q.wait < 0) { q.act = 'graze'; q.wait = 2; } }
+      else if (q.act === 'wait') { const [gx, gz] = q.post || [q.x, q.z], d = Math.hypot(gx - q.x, gz - q.z); if (d > .5) { walk(q, gx, gz, d > 9 ? 9 : 3.5, dt); pace = q.speed; } else { q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(4, dt); look(); nod += Math.sin(t * 9) * .05; } }
+      else if (q.act === 'walk') { const d = walk(q, q.goal.x, q.goal.z, 1.1, dt); pace = q.speed; nod = .15; if (d < .4 || q.wait < 0 || !land.open(q.x, q.z, .4)) { q.act = 'graze'; q.wait = R(2, 7); } }
+      else if (eye.live && near < 60 && q.act !== 'perch' && q.role !== 'gallery') { look(); if (near < 60) q.yaw += turn * ease(1.2, dt); }
+      else if (q.act === 'watch' || q.act === 'perch') { look(); if (!q.still && q.act === 'watch') q.yaw += turn * ease(1.5, dt); nod += Math.max(0, Math.sin(t * 8 + q.seed * 3)) * .06; if (q.still) nod = clamp(nod, -.12, .25); }
+      else { nod = 1.98 + Math.sin(t * 6 + q.seed) * .07; if (q.wait < 0) { if (Math.random() < .4) { q.wait = R(3, 8); q.act = 'graze'; } else { const x = q.home.x + R(-7, 7), z = q.home.z + R(-7, 7); if (land.open(x, z, 1) && !land.posts.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 1)) { q.goal = { x, z }; q.act = 'walk'; q.wait = 9; } else q.wait = 1; } } }
+
+      if (q.role === 'ram' && eye.live && eye.at.y - q.y < 1.5 && near < 11 && q.act !== 'charge' && !q.cool) { q.act = 'charge'; q.wait = 2.2; }
+      if (eye.still && !q.still && q.role !== 'caddie' && q.act !== 'go' && q.solid && q.act !== 'cross' && inTheWay(q, eye.still)) scare(q, eye.still);
+      if (q.solid && q.act !== 'float' && q.act !== 'drive' || q.role === 'lunch' || q.role === 'caddie') q.y = land.height(q.x, q.z);
+      q.nod += (nod - q.nod) * ease(partying ? 20 : 7, dt); q.turn += (turn - q.turn) * ease(7, dt); q.hop = hop; q.gait += pace * dt * 6.5 / q.size; q.stride = lerp(q.stride || 0, Math.min(.62, pace * .24), ease(8, dt));
+    }
+  }
+  const inTheWay = (q, p) => { const c = camera.position, dx = c.x - p.x, dz = c.z - p.z, k = clamp(((q.x - p.x) * dx + (q.z - p.z) * dz) / (dx * dx + dz * dz || 1), 0, 1.2); return Math.hypot(q.x - p.x, q.z - p.z) < 4 || Math.hypot(q.x - p.x - dx * k, q.z - p.z - dz * k) < 2.4; };
+  function scare(q, from, long = 1.1) { if (q.act === 'flee') return; q.act = 'flee'; q.yaw = Math.atan2(q.x - from.x, q.z - from.z) + R(-.5, .5); q.wait = R(.5, long); }
+
+  function draw(land) {
+    for (const k in kit) kit[k].clear();
+    const fwd = camera.getWorldDirection(_t).clone(), c = camera.position;
+    for (const q of goats) {
+      const dx = q.x - c.x, dy = q.y + q.size - c.y, dz = q.z - c.z, d = dx * fwd.x + dy * fwd.y + dz * fwd.z; if (d < -2 * q.size || d > 260 + q.size * 20) continue;
+      let pitch = 0; if (d < 70 && q.solid && q.act !== 'float') { const s = Math.sin(q.yaw) * .5, k = Math.cos(q.yaw) * .5; pitch = clamp(land.height(q.x - s, q.z - k) - land.height(q.x + s, q.z + k), -.7, .7); }
+      M.compose(_p.set(q.x, (q.act === 'float' ? WATERLINE - .42 * q.size : q.y) + (q.hop || 0), q.z), _q.setFromEuler(_e.set(pitch - (q.hop && partying ? .25 : 0), q.yaw, 0, 'YXZ')), _s.setScalar(q.size));
+      const far = d > FAR && q.size < 3; kit[far ? 'farBody' : q.pied ? 'pied' : 'body'].put(M, q.coat);
+      H.compose(NECK, _q.setFromEuler(_e.set(q.nod, q.turn, 0, 'YXZ')), _s.setScalar(1)).premultiply(M);
+      H.multiply(L.makeTranslation(0, -.02, 0)); kit[far ? 'farHead' : 'head'].put(H, q.coat); if (!far) kit.face.put(H); if (!far || q.role === 'ram') kit[q.role === 'ram' ? 'ramHorns' : 'horns'].put(H);
+      for (const w of q.wear) kit[w].put(w === 'cap' || w === 'crown' ? H : M);
+      if (q.act === 'float') kit.float.put(M);
+      if (!far) for (let i = 0; i < 4; i++) { const a = Math.sin(q.gait + (i === 0 || i === 3 ? 0 : Math.PI)) * (q.stride || 0); kit.leg.put(L.compose(_p.set(HIPS[i][0], .66, HIPS[i][1]), _q.setFromAxisAngle(X, q.act === 'drive' ? -1.1 : a), _s.setScalar(1)).premultiply(M), q.coat); }
+      if (d < 90 && q.role !== 'float' && q.role !== 'giant' && q.role !== 'perch') shadow(land, q.x, q.y + (q.hop || 0), q.z, .55 * q.size, .85 * q.size, q.yaw);
+    }
+    for (const k in kit) kit[k].done();
+  }
+  /* did the loose club head run into anyone? */
+  function bump(p) { for (const q of goats) if (q.solid && !q.cool) { const r = .62 * q.size + HEAD, dx = p.x - q.x, dz = p.z - q.z; if (dx * dx + dz * dz < r * r && p.y > q.y - .3 && p.y < q.y + 1.35 * q.size) { q.cool = .9; return q; } } return null; }
+  const api = { goats, populate, pose, update, draw, bump, scare, party(s) { partying = s; }, alarm(p, r) { for (const q of goats) if (q.solid && !['float', 'cross', 'golden', 'ram', 'driver'].includes(q.role) && Math.hypot(q.x - p.x, q.z - p.z) < r) scare(q, p); } };
+  return api;
+})();
+
+/* ───────────── bits: turf, splashes, leaves, confetti ───────────── */
+const bits = (() => {
+  const f = flock(new THREE.OctahedronGeometry(1), new THREE.MeshLambertMaterial(), 260), live = [];
+  return {
+    burst(at, { n = 14, colours = ['#fff'], speed = 4, up = 5, life = .9, size = .08, pull = 14, spread = .1 }) { for (let i = 0; i < n && live.length < 260; i++) { const a = Math.random() * TAU, s = speed * (.3 + Math.random() * .7); live.push({ p: v3(at.x + (Math.random() - .5) * spread, at.y + Math.random() * .2, at.z + (Math.random() - .5) * spread), v: v3(Math.cos(a) * s, up * (.4 + Math.random() * .8), Math.sin(a) * s), t: life * (.6 + Math.random() * .6), life, size: size * (.6 + Math.random() * .9), c: new Color(pick(colours)), pull, w: Math.random() * 9 }); } },
+    update(dt) { f.clear(); for (let i = live.length; i--;) { const b = live[i]; b.t -= dt; if (b.t <= 0) { live.splice(i, 1); continue; } b.v.y -= b.pull * dt; if (b.pull < 5) b.v.multiplyScalar(1 - dt * 1.5); b.p.addScaledVector(b.v, dt); b.w += dt * 9; const s = b.size * Math.min(1, b.t * 3); f.put(_m.compose(b.p, _q.setFromEuler(_e.set(b.w, b.w * .7, 0)), _s.set(s, s * .45, s)), b.c); } f.done(); },
+  };
+})();
+
+/* ───────────── sound, all synthesised ───────────── */
+const sound = (() => {
+  let ac, out, hiss, muted = false, next = 0;
+  const ready = () => ac && ac.state === 'running' && !muted;
+  function wake() {
+    try {
+      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); const lim = ac.createDynamicsCompressor(); out.gain.value = 1.5; out.connect(lim).connect(ac.destination); hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      if (ac.state !== 'running') ac.resume().catch(() => {});
+    } catch { ac = null; }
+  }
+  const env = (g, t, peak, attack, hold, fall) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.setValueAtTime(peak, t + attack + hold); g.gain.exponentialRampToValueAtTime(.0001, t + attack + hold + fall); };
+  function tone(f, { type = 'sine', to = f, at = 0, vol = .3, attack = .004, hold = 0, fall = .2 } = {}) { if (!ready()) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + attack + hold + fall); env(g, t, vol, attack, hold, fall); o.connect(g).connect(out); o.start(t); o.stop(t + attack + hold + fall + .05); }
+  function noiseHit({ f = 1200, q = .8, to = f, type = 'bandpass', at = 0, vol = .4, attack = .002, hold = 0, fall = .15 } = {}) { if (!ready()) return; const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(to, t + attack + hold + fall); env(g, t, vol, attack, hold, fall); s.connect(b).connect(g).connect(out); s.start(t, Math.random() * .5); s.stop(t + attack + hold + fall + .05); }
+  function bleat({ size = 1, vol = .22, at = 0, long = .55 } = {}) {   // buzzy throat, two vowels, that wobble
+    if (!ready()) return; const t = ac.currentTime + at, base = (330 + Math.random() * 150) / size, dur = long * (.8 + Math.random() * .5), o = ac.createOscillator(), wob = ac.createOscillator(), wobF = ac.createGain(), wobA = ac.createGain(), amp = ac.createGain(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(base * .86, t); o.frequency.linearRampToValueAtTime(base * 1.1, t + .09); o.frequency.linearRampToValueAtTime(base * .8, t + dur); wob.frequency.value = 7.5 + Math.random() * 3; wobF.gain.value = base * .055; wobA.gain.value = .42; amp.gain.value = .58; wob.connect(wobF).connect(o.frequency); wob.connect(wobA).connect(amp.gain);
+    env(g, t, vol, .05, dur - .15, .16); for (const [f, q, v] of [[760, 4, 1], [1650, 6, .7], [2900, 5, .3]]) { const b = ac.createBiquadFilter(), k = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f / Math.sqrt(size); b.Q.value = q; k.gain.value = v * 2.2; o.connect(b).connect(k).connect(amp); } amp.connect(g).connect(out); o.start(t); wob.start(t); o.stop(t + dur + .1); wob.stop(t + dur + .1);
+  }
+  const clank = (vol = .3, at = 0) => [2150, 3320, 5080].forEach((f, i) => tone(f * (.97 + Math.random() * .06), { vol: vol / (i + 1.3), fall: .16 - i * .03, at, type: i ? 'sine' : 'triangle' }));
+  return {
+    wake, bleat, get muted() { return muted; }, set muted(m) { muted = m; },
+    whoosh: k => noiseHit({ f: 500, to: 2400, q: 1.2, vol: .12 + k * .25, attack: .07, fall: .12 }),
+    crack() { noiseHit({ f: 3200, to: 700, vol: 1.6, fall: .1, q: .4 }); tone(190, { to: 60, vol: .8, fall: .16, type: 'square' }); clank(.35, .02); tone(700, { to: 180, at: .12, vol: .16, hold: .1, fall: .7, type: 'triangle' }); },
+    hit(k) { noiseHit({ f: 1500, to: 500, vol: .3 + k * .35, fall: .07 }); clank(.16 + k * .22); }, tap() { clank(.12); noiseHit({ f: 900, vol: .15, fall: .04 }); },
+    thud(k, sand) { if (!sand) tone(130, { to: 52, vol: .12 + k * .5, fall: .1 }); noiseHit({ f: sand ? 2600 : 340, to: sand ? 900 : 150, vol: .15 + k * .4, fall: sand ? .22 : .11, type: sand ? 'bandpass' : 'lowpass' }); if (!sand && k > .3) clank(k * .1); },
+    splash() { noiseHit({ f: 900, to: 300, vol: .55, attack: .01, hold: .06, fall: .5, q: .5 }); noiseHit({ f: 3500, to: 1500, at: .08, vol: .2, fall: .4 }); [0, .16, .27].forEach((at, i) => tone(320 + i * 130, { to: 760 + i * 120, at: at + .22, vol: .1, fall: .1 })); },
+    leaves: () => [0, .07, .15].forEach(at => noiseHit({ f: 3600, at, vol: .16, fall: .1, q: .7 })), wood: () => { tone(260, { to: 150, vol: .5, fall: .09, type: 'triangle' }); noiseHit({ f: 700, vol: .3, fall: .05 }); }, pole: () => { clank(.4); tone(880, { vol: .16, fall: .7 }); },
+    butt(size = 1) { tone(150, { to: 55, vol: .7, fall: .14 }); noiseHit({ f: 480, vol: .4, fall: .07 }); bleat({ size, vol: .3, at: .06 }); }, munch: () => [0, .17, .34, .52].forEach(at => noiseHit({ f: 1500 - at * 900, at, vol: .3, fall: .08, q: 1.5 })), gulp: () => tone(210, { to: 520, vol: .4, attack: .03, fall: .13 }),
+    ready: () => { tone(880, { vol: .3, hold: .05, fall: .08 }); tone(1320, { at: .1, vol: .3, hold: .06, fall: .12 }); }, tick: () => tone(1200, { vol: .05, fall: .03 }), ui: () => tone(520, { to: 780, vol: .15, fall: .07, type: 'triangle' }),
+    sunk(good) { [0, .07, .13, .18, .22].forEach((at, i) => tone(300 - i * 25, { at, vol: .3 - i * .04, fall: .06, type: 'triangle' })); (good ? [523, 659, 784, 1047, 1319] : [523, 494, 523, 392]).forEach((f, i) => { tone(f, { at: .35 + i * .11, vol: .22, hold: .06, fall: .28, type: 'triangle' }); tone(f / 2, { at: .35 + i * .11, vol: .14, hold: .05, fall: .2, type: 'square' }); }); for (let i = 0; i < 6; i++) bleat({ at: .5 + Math.random() * .9, vol: .12, size: .7 + Math.random() * .8 }); },
+    fanfare: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { tone(f, { at: i * .13, vol: .22, hold: .07, fall: .3, type: 'triangle' }); tone(f * .75, { at: i * .13, vol: .1, hold: .07, fall: .3, type: 'square' }); }),
+    ambience(dt) { next -= dt; if (next > 0) return; next = 1.2 + Math.random() * 3.2; if (Math.random() < .5) bleat({ vol: .03 + Math.random() * .035, size: .7 + Math.random() * .8 }); else if (Math.random() < .55) { const f = 2300 + Math.random() * 1500; for (let i = 0; i < 3; i++) tone(f, { to: f * 1.25, at: i * .11, vol: .025, fall: .07 }); } else [0, .28, .47].forEach(at => { tone(560, { at, vol: .028, fall: .35, type: 'triangle' }); tone(845, { at, vol: .02, fall: .25 }); }); },
+  };
+})();
+const buzz = ms => { try { navigator.vibrate?.(ms); } catch { /* not on this phone */ } };
+
+/* ───────────── what is remembered on this phone ───────────── */
+const $ = id => document.getElementById(id);
+const store = { best: null, round: { next: 0, scores: [] }, muted: false, arm: false, swung: 0 };
+try { Object.assign(store, JSON.parse(localStorage.getItem('old-goat') || '{}')); } catch { /* private browsing: play without memory */ }
+const keep = () => { try { localStorage.setItem('old-goat', JSON.stringify(store)); } catch { /* same */ } };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────────── game clock: every wait in the story goes through here ───────────── */
+const QUIT = Symbol('quit');
+const clock = {
+  t: 0, slow: 1, waits: [],
+  until(test, skippable) { return new Promise((yes, no) => this.waits.push({ test, yes, no, skippable })); },
+  sleep(s, skippable) { const end = this.t + s; return this.until(() => this.t >= end, skippable); },
+  tick(dt) { this.t += dt; const due = []; this.waits = this.waits.filter(w => { const r = w.test(); if (r) due.push([w, r]); return !r; }); due.forEach(([w, r]) => w.yes(r)); },
+  skip() { const w = this.waits.filter(w => w.skippable); this.waits = this.waits.filter(w => !w.skippable); w.forEach(w => w.yes('skipped')); return w.length > 0; },
+  quit() { const w = this.waits; this.waits = []; w.forEach(w => w.no(QUIT)); },
+};
+
+/* ───────────── shared play state ───────────── */
+const golfer = makeGolfer(); scene.add(golfer.root);
+const stick = golfer.club, heads = Object.fromEntries(Object.entries(clubGeometry).map(([k, make]) => { const m = new Mesh(make(), SHINE); m.visible = false; return [k, m]; }));
+const loose = new Group(); scene.add(loose); loose.visible = false;
+const pill = new Mesh(ball(14, 10), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#666' })); pill.scale.setScalar(.1); scene.add(pill);
+const dots = flock(ball(8, 6), new THREE.MeshBasicMaterial({ fog: false }), 60);
+const target = new Mesh(new THREE.RingGeometry(.78, 1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .92, depthTest: false })); target.renderOrder = 3; scene.add(target);
+
+const play = {
+  land: null, hole: HOLES[0], index: 0, strokes: 0, first: true, phase: 'title', kind: 'full', aim: 0, wind: v3(), view: 'title', heading: v3(0, 0, -1),
+  head: { p: v3(), v: v3(), mode: 'rest', dry: v3(), age: 0, spin: v3(), leaf: null }, pellet: { p: v3(), v: v3(), live: false },
+};
+const lieHere = () => play.first ? 'fairway' : play.land.surface(play.head.p.x, play.head.p.z);
+const toPin = () => Math.hypot(play.land.cup.x - play.head.p.x, play.land.cup.z - play.head.p.z);
+
+/* ───────────── one swing, two ways to make it ─────────────
+   Thumb and arm both do the same two things: draw the club back (0..1) and let go with a power (0..1). */
+const swing = {
+  pull: 0, released: null,
+  draw(k) { this.pull = clamp(k, 0, 1); }, letGo(power) { if (play.phase === 'aim' && !this.released) this.released = { power: clamp(power, .03, 1), kind: play.kind, aim: play.aim + this.wobble() }; }, cancel() { this.pull = 0; },
+  wobble() { return this.pull > .88 && !arm.on ? Math.sin(clock.t * 5.5) * (this.pull - .88) * .55 : 0; },      // sixty-year-old back
+};
+
+const thumb = { id: null, x: 0, y: 0, reach: 200, start: 0 };
+$('view').addEventListener('pointerdown', e => {
+  sound.wake(); if (clock.skip()) return; if (play.phase !== 'aim' || thumb.id !== null) return;
+  thumb.id = e.pointerId; thumb.x = e.clientX; thumb.y = e.clientY; thumb.start = play.aim; const { h } = stage; thumb.reach = clamp(h - e.clientY - 26, Math.min(110, h * .2), Math.min(230, h * .34));
+  try { $('view').setPointerCapture(e.pointerId); } catch { /* fine */ }
+});
+$('view').addEventListener('pointermove', e => {
+  if (e.pointerId !== thumb.id) return; const dx = e.clientX - thumb.x; thumb.x = e.clientX;
+  play.aim += dx * (swing.pull > .1 ? .0012 : .0042) * (play.kind === 'putt' ? .7 : 1);                             // steady the line once the club is back
+  if (!arm.on) { const before = swing.pull; swing.draw((e.clientY - thumb.y - 14) / thumb.reach); if (Math.floor(before * 12) !== Math.floor(swing.pull * 12)) sound.tick(); }
+});
+const lift = fire => e => { if (e.pointerId !== thumb.id) return; thumb.id = null; if (!arm.on && fire && swing.pull > .06) swing.letGo(swing.pull); else swing.cancel(); };
+$('view').addEventListener('pointerup', lift(true)); $('view').addEventListener('pointercancel', lift(false));
+
+/* Real arm swings. Hold the grip button, be still (that is address), swing back and through.
+   The gyroscope is summed into a turn away from address; power is the fastest turn on the way down. */
+const arm = {
+  on: false, held: false, stage: 'off', turn: v3(), top: v3(), topAngle: 0, peak: 0, still: 0, last: 0, seen: 0, gyro: false,
+  sensor: 'DeviceMotionEvent' in window && matchMedia('(pointer: coarse)').matches, possible: false,
+  permits: null,
+  async enable() {
+    if (this.on) return true; if (!this.possible) return false;
+    try {
+      const permits = await Promise.race([this.permits, new Promise(r => setTimeout(r, 400, null))]);
+      if (permits?.request) { store.arm = true; keep(); await permits.request(['motion']); }                        // allowing may reload the page; the round is saved
+      if (DeviceMotionEvent.requestPermission && await DeviceMotionEvent.requestPermission() !== 'granted') throw 0;
+      this.seen = 0; addEventListener('devicemotion', this.read); await new Promise(r => setTimeout(r, 1000)); if (!this.seen) throw 0;
+      this.on = true; store.arm = true; keep(); return true;
+    } catch { removeEventListener('devicemotion', this.read); this.on = store.arm = false; keep(); return false; }
+  },
+  disable() { this.on = this.held = false; store.arm = false; keep(); removeEventListener('devicemotion', this.read); },
+  grip() { if (play.phase !== 'aim') return; this.held = true; this.stage = 'settle'; this.still = 0; this.peak = 0; this.turn.set(0, 0, 0); this.topAngle = 0; this.last = 0; },
+  drop() {                                                 // a thumb often slips mid-swing, so a swing already under way gets a moment to finish
+    if (!this.held) return; this.held = false; const let_go = () => { if (!this.held && !swing.released) { this.stage = 'off'; swing.cancel(); } };
+    if (this.stage === 'down' || this.stage === 'back' && this.topAngle > 18) setTimeout(let_go, 900); else let_go();
+  },
+  read: e => arm.sample(e),
+  sample(e) {
+    const r = e.rotationRate, a = e.acceleration, now = e.timeStamp || performance.now(), dt = clamp((now - this.last) / 1000, .001, .05); this.last = now;
+    if (r && (r.alpha || r.beta || r.gamma)) this.gyro = true; if (this.gyro || a && a.x !== null) this.seen++;
+    if (this.stage === 'off' || play.phase !== 'aim') return;
+    if (!this.gyro) return this.sampleJolt(a, dt);
+    const w = v3(r.beta || 0, r.gamma || 0, r.alpha || 0), speed = w.length();
+    if (this.stage === 'settle') { this.still = speed < 28 ? this.still + dt : 0; if (this.still > .32) this.address(); return; }
+    this.turn.addScaledVector(w, dt); const angle = this.turn.length();
+    if (this.stage === 'back') {
+      if (angle > this.topAngle) { this.topAngle = angle; this.top.copy(this.turn); }
+      swing.draw(this.topAngle / 135);
+      if (this.topAngle > 14 && w.dot(this.top) < 0 && speed > 45) { this.stage = 'down'; this.peak = speed; }
+      else if (this.topAngle < 12) this.turn.multiplyScalar(1 - dt * .8);                                            // forgive a slow drift before the swing
+    } else if (this.stage === 'down') {
+      this.peak = Math.max(this.peak, speed); const left = this.turn.dot(this.top) / this.topAngle;
+      if (left < this.topAngle * .42 || speed < this.peak * .5) this.fire((this.peak * 1.06 - 55) / 640);
+    }
+  },
+  sampleJolt(a, dt) {                                      // phones with no gyroscope: power from the hardest shove
+    const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+    if (this.stage === 'settle') { this.still = g < 1.2 ? this.still + dt : 0; if (this.still > .32) this.address(); return; }
+    if (g > 5) { this.peak = Math.max(this.peak, g); this.stage = 'down'; swing.draw(.6); } if (this.stage === 'down' && g < this.peak * .55) this.fire((this.peak - 4) / 26);
+  },
+  address() { this.stage = 'back'; this.turn.set(0, 0, 0); this.topAngle = 0; this.peak = 0; sound.ready(); buzz(30); },
+  fire(power) { this.stage = 'off'; if (power > .9) play.aim += (Math.random() - .5) * .12; swing.letGo(power); },
+};
+/* Inside Claude the page must be granted motion first; opened anywhere else, the browser decides. */
+if (window.claude?.use) arm.permits = Promise.resolve(claude.use('permissions')).then(async p => { arm.possible = arm.sensor && !!p && await p.state?.('motion') !== 'unavailable'; paintArm(); return p; }).catch(() => null);
+else arm.possible = arm.sensor;
+
+/* ───────────── camera ───────────── */
+const lens = { pos: v3(), look: v3(), at: v3(), to: v3(), cut: true, shake: 0, t: 0 };
+const side = v3(), dir = v3();
+const sideOn = (away, ahead, up, p) => { const a = play.aim; dir.set(Math.sin(a), 0, -Math.cos(a)); side.set(Math.cos(a), 0, Math.sin(a)); p.copy(golfer.root.position).addScaledVector(side, away).addScaledVector(dir, ahead); p.y += up; };
+const VIEWS = {
+  title(p, l) { const y = play.land.height(0, 0), wide = camera.aspect > 1, low = wide && stage.h <= 520, x = low ? -1.55 : 0; p.set(x + Math.sin(clock.t * .25) * .35, y + 1.55, low ? 4.6 : wide ? 6.2 : 5.7); l.set(x, y + (low ? 1.15 : wide ? 1.35 : camera.aspect > .55 ? .92 : 1.08), 0); return 3; },
+  aim(p, l) { const h = play.head.p, putt = play.kind === 'putt', d = toPin(), back = putt ? 5.2 : 6.6, a = play.aim; dir.set(Math.sin(a), 0, -Math.cos(a)); side.set(Math.cos(a), 0, Math.sin(a)); p.copy(h).addScaledVector(dir, -back).addScaledVector(side, -.55); p.y = h.y + (putt ? 2.9 : 2.55); l.copy(h).addScaledVector(dir, putt ? Math.min(d * .6, 7) : 10).addScaledVector(side, -.15); l.y = h.y + (putt ? .1 : .95); return 7; },
+  follow(p, l) { const h = play.head.p, d = toPin(), near = smooth(26, 8, d) * (play.head.mode === 'roll' ? 1 : .4), g = h.y - play.land.height(h.x, h.z); p.copy(h).addScaledVector(play.heading, -7.2); p.y = h.y + 2.7 + clamp(g * .1, 0, 2.5); const c = play.land.cup, f = play.heading, dx = (c.x - h.x) * near * .35, dz = (c.z - h.z) * near * .35, on = clamp(dx * f.x + dz * f.z, -1, 6), off = clamp(dz * f.x - dx * f.z, -.9, .9); l.set(h.x + f.x * on - f.z * off, h.y + .4, h.z + f.z * on + f.x * off); return 9; },
+  snap(p, l) { sideOn(5.9, 1.5, 1.75, p); const g = golfer.root.position, h = play.head.p, k = clamp(Math.hypot(h.x - g.x, h.z - g.z) - 1.2, 0, 2.6) * .42; l.copy(g).addScaledVector(side, .55).addScaledVector(dir, .45 + k); l.y += 1.25; return 9; },
+  ruling(p, l) { sideOn(6.3, .9, 1.6, p); l.copy(golfer.root.position).addScaledVector(side, 1).addScaledVector(dir, .62); l.y += .85; return 4; },
+  fly(p, l) { const k = smooth(.12, 1, (clock.t - lens.t) / 4.2), land = play.land, a = land.pointAt((1 - k) * land.length), b = play.first && play.land.suggest(play.head.p), q = land.pointAt(land.length); p.set(a.x - a.dx * 15, 0, a.z - a.dz * 15); p.y = Math.max(land.height(p.x, p.z), land.height(a.x, a.z)) + lerp(9, 6, k); l.set(lerp(q.x, b.x, k), 0, lerp(q.z, b.z, k)); l.y = lerp(land.cup.y + 1, land.height(a.x, a.z) + 2.5, k * .8); return 5; },
+  cup(p, l) { const c = play.land.cup, a = (clock.t - lens.t) * .22 + .5; p.set(c.x + Math.sin(a) * 6.2, c.y + 2.5, c.z + Math.cos(a) * 6.2); l.set(c.x - .9, c.y + 1.35, c.z - .4); return 4; },
+};
+const look = (view, cut) => { play.view = view; lens.t = clock.t; if (cut) lens.cut = true; };
+function film(dt) {
+  const k = VIEWS[play.view](lens.pos, lens.look), land = play.land; lens.pos.y = Math.max(lens.pos.y, land.height(lens.pos.x, lens.pos.z) + 1.3, WATERLINE + 1.2);
+  if (lens.cut) { lens.at.copy(lens.pos); lens.to.copy(lens.look); lens.cut = false; } else { lens.at.lerp(lens.pos, ease(k, dt)); lens.to.lerp(lens.look, ease(k * 1.3, dt)); }
+  camera.position.copy(lens.at); lens.shake = Math.max(0, lens.shake - dt * 2.2); if (lens.shake && !calm) { camera.position.x += (Math.random() - .5) * lens.shake * .22; camera.position.y += (Math.random() - .5) * lens.shake * .22; } camera.lookAt(lens.to);
+}
+
+/* ───────────── head-up display ───────────── */
+const ui = {
+  bubbleEnd: 0, shoutEnd: 0,
+  say(text, s = 3) { $('bubble').lastElementChild.textContent = text; $('bubble').classList.add('on'); this.bubbleEnd = clock.t + s; },
+  hush() { $('bubble').classList.remove('on'); },
+  shout(big, small = '', s = 1.6) { const el = $('shout'); el.classList.remove('on'); el.textContent = big; if (small) { const n = document.createElement('small'); n.textContent = small; el.append(n); } void el.offsetWidth; el.classList.add('on'); this.shoutEnd = clock.t + s; },
+  score() { $('shotsTaken').firstElementChild.textContent = play.strokes; $('shotsTaken').lastElementChild.textContent = play.strokes === 1 ? 'stroke' : 'strokes'; },
+  hole() { const h = play.hole; $('hole').firstElementChild.textContent = `Hole ${play.index + 1}`; $('hole').lastElementChild.textContent = `Par ${h.par}`; $('wind').hidden = !h.wind; if (h.wind) $('wind').lastElementChild.innerHTML = Math.round(Math.hypot(...h.wind) * 8) + '<small> mph</small>'; this.score(); },
+  aiming(on) { for (const id of ['meter', 'clubs', 'hint']) $(id).hidden = !on; if (on) { $('hint').hidden = arm.on || store.swung >= 3; } $('grip').hidden = !on || !arm.on; $('armToggle').hidden = !on || !arm.possible; if (!on) $('reach').hidden = true; },
+  frame() {
+    if (clock.t > this.bubbleEnd) this.hush(); if (clock.t > this.shoutEnd) $('shout').classList.remove('on');
+    const pin = $('pin'), show = play.phase === 'aim' || play.phase === 'watch' && play.view === 'follow'; pin.hidden = !show; if (!show) return;
+    _p.copy(play.land.cup); _p.y += 5.9; const away = toPin(), d = _p.distanceTo(camera.position); _p.project(camera); const on = _p.z < 1 && Math.abs(_p.x) < 1.2;
+    pin.textContent = away < 10 ? away.toFixed(1) + ' yd' : Math.round(away) + ' yd'; pin.style.visibility = on && d > 7 ? '' : 'hidden';
+    const { w, h } = stage, x = clamp((_p.x + 1) / 2 * w, 46, w - 46), y = clamp((1 - _p.y) / 2 * h, 104, h - 190); pin.style.transform = `translate(${x.toFixed(1)}px,${(y - 8).toFixed(1)}px) translate(-50%,-100%)`;
+    if (play.hole.wind) $('wind').firstElementChild.style.transform = `rotate(${(Math.atan2(play.wind.x, -play.wind.z) - play.aim).toFixed(2)}rad)`;
+    if (play.phase !== 'aim') return;
+    $('meter').querySelector('.fill').style.transform = `scaleY(${swing.pull.toFixed(3)})`;
+    const need = powerFor(away), goal = $('meter').querySelector('.goal'); goal.style.opacity = need > 1 ? 0 : 1; goal.style.transform = `translateY(${(-need * ($('meter').clientHeight - 8)).toFixed(1)}px)`;
+    $('hint').style.opacity = swing.pull > .03 ? 0 : 1; const reach = $('reach'); reach.hidden = swing.pull < .06 || arm.on; if (!reach.hidden) reach.textContent = Math.round(swing.pull * maxReach()) + ' yd';
+  },
+};
+const maxReach = () => play.kind === 'putt' ? SHOTS.putt.max * SURFACES.green.drag / (SURFACES[lieHere()].drag * CLUBS[play.hole.club].glide) : SHOTS[play.kind].max * (play.kind === 'chip' ? Math.sqrt(SURFACES[lieHere()].lie) : SURFACES[lieHere()].lie);
+const powerFor = d => play.kind === 'putt' ? (d + .8) / maxReach() : d * (play.kind === 'chip' ? .84 : .87) / maxReach();
+const ICON = { on: '<svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9c1.500 1.7 1.5 4.3 0 6M18.800 6.200c3 3.3 3 8.3 0 11.6"/></svg>', off: '<svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/></svg>' };
+const paintMute = () => { sound.muted = store.muted; for (const id of ['mute', 'mute2']) { $(id).innerHTML = store.muted ? ICON.off : ICON.on; $(id).setAttribute('aria-label', store.muted ? 'Turn sound on' : 'Turn sound off'); } };
+function paintArm() { $('armTitle').hidden = $('armToggle').hidden = !arm.possible; if (play.phase !== 'aim') $('armToggle').hidden = true; $('armTitle').textContent = arm.on ? 'Arm swing is on' : 'Swing with your arm'; $('armToggle').lastElementChild.textContent = arm.on ? 'Use thumb' : 'Use arm'; if (play.phase === 'aim') ui.aiming(true); }
+function choose(kind) { play.kind = kind; for (const b of $('clubs').children) { b.setAttribute('aria-checked', b.dataset.kind === kind); const now = play.kind; play.kind = b.dataset.kind; b.lastElementChild.textContent = Math.round(maxReach()) + ' yd'; play.kind = now; } }
+$('clubs').innerHTML = Object.entries(SHOTS).map(([k, s]) => `<button role="radio" data-kind="${k}">${s.label}<small></small></button>`).join('');
+$('clubs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && play.phase === 'aim') { sound.ui(); choose(b.dataset.kind); } });
+for (const id of ['mute', 'mute2']) $(id).addEventListener('click', () => { store.muted = !store.muted; keep(); paintMute(); sound.wake(); });
+
+async function toggleArm() {
+  sound.wake(); if (arm.on) { arm.disable(); paintArm(); return; }
+  for (const id of ['armTitle', 'armToggle']) $(id).disabled = true; const ok = await arm.enable(); for (const id of ['armTitle', 'armToggle']) $(id).disabled = false; paintArm();
+  const line = ok ? 'Grip your phone tight and lock screen rotation. Mind people, lamps and goats.' : 'This page can’t feel your phone move here. Thumb swings it is.';
+  if (!ok) { arm.possible = false; paintArm(); } if (play.phase === 'title') $('status').textContent = line; else ui.say(line, 4);
+}
+$('armTitle').addEventListener('click', toggleArm); $('armToggle').addEventListener('click', toggleArm);
+$('grip').addEventListener('pointerdown', e => { e.preventDefault(); try { $('grip').setPointerCapture(e.pointerId); } catch { /* fine */ } sound.wake(); clock.skip(); arm.grip(); }); for (const ev of ['pointerup', 'pointercancel']) $('grip').addEventListener(ev, () => arm.drop());
+
+/* ───────────── the story of a hole ───────────── */
+const wipe = async on => { $('wipe').classList.toggle('on', on); await clock.sleep(on ? .46 : .3); };
+const MOST = 10;
+const RESULT = d => d <= -4 ? 'Condor? Goat.' : ({ '-3': 'Albaatross!', '-2': 'Beagle!', '-1': 'Baa-rdie!', 0: 'Par!', 1: 'Goatgey', 2: 'Double goatgey', 3: 'Triple goatgey' })[d] || `${d} over`;
+const versus = d => d === 0 ? 'Level par' : `${Math.abs(d)} ${d < 0 ? 'under' : 'over'} par`;
+const LUNCH = ['The ball was delicious. Same ruling as before.', 'Ball eaten. Carry on with the head.', 'We ate that one too.', 'Another ball. How thoughtful.', 'Chef sends compliments on the ball.', 'Ball? What ball?', 'Lunch has been served. Play on.', 'You may stop bringing us these. Do not stop.'];
+const REMARK = { good: ['The herd is impressed. The herd is easily impressed.', 'Someone fetch this man a turnip.', 'We have seen worse. We have seen much worse.', 'He may graze with us.'], ok: ['Perfectly adequate. Like hay.', 'The committee nodded. Goats nod a lot.', 'A solid effort for a man with no club.'], bad: ['We stopped counting. We only have hooves.', 'The grass got a lot of exercise.', 'Your scorecard has been eaten out of kindness.', 'Have you considered cheese making?'] };
+
+function tee(index) {
+  const hole = HOLES[index]; Object.assign(play, { index, hole, strokes: 0, first: true, kind: 'full' }); play.land = world.build(hole); play.wind.set(hole.wind ? hole.wind[0] : 0, 0, hole.wind ? -hole.wind[1] : 0);
+  const b = play.head; b.p.set(0, play.land.height(0, 0) + HEAD, 0); b.dry.copy(b.p); b.mode = 'rest'; b.v.set(0, 0, 0); loose.visible = false; glue(hole.club); play.pellet.live = false;
+}
+function glue(kind) { for (const k in heads) heads[k].visible = k === kind; Object.values(heads).forEach(m => { golfer.club.mount.add(m); m.position.set(0, .06, 0); m.scale.setScalar(1 / TALL); }); stick.attached = true; stick.kind = kind; }
+function unglue() { const m = heads[stick.kind]; m.getWorldPosition(play.head.p); loose.position.copy(play.head.p); m.getWorldQuaternion(loose.quaternion); loose.add(m); m.position.set(0, 0, 0); m.scale.setScalar(1); loose.visible = true; stick.attached = false; }
+
+async function playHole(index) {
+  play.phase = 'load'; await wipe(true); $('hud').hidden = false; $('title').hidden = $('card').hidden = true; ui.aiming(false); ui.hush(); $('shout').classList.remove('on');
+  tee(index); herd.populate(play.land); ui.hole(); address(); golfer.snapTo('address'); pill.visible = true; pill.position.set(.02, play.land.height(0, 0) + .12, -.3);
+  play.phase = 'fly'; look('fly', true); await wipe(false);
+  ui.shout(play.hole.name, `Hole ${index + 1}, par ${play.hole.par}, ${Math.round(play.land.length)} yards`, 3.4); await clock.sleep(1.5, true); ui.say(play.hole.repair, 4.5); await clock.sleep(2.9, true);
+  $('shout').classList.remove('on');
+
+  for (;;) {
+    const shot = await readyShot(); await hit(shot);
+    const b = play.head;
+    if (play.first) { play.first = false; if (index === 0) await ruling(); else ui.say(LUNCH[(index - 1) % LUNCH.length], 3.2); }
+    if (b.mode === 'sunk') break;
+    if (b.mode === 'wet' || b.mode === 'lost') { play.strokes++; ui.score(); ui.say(b.mode === 'wet' ? 'The lifeguard fetched it. That’s one extra stroke.' : 'Out of bounds. A mountain goat brought it back. One stroke.', 3.4); await clock.sleep(1.3, true); returnHead(); }
+    if (play.strokes >= MOST) { play.strokes = MOST; ui.score(); await mercy(); break; }
+  }
+  await celebrate();
+}
+function address() { golfer.stand(play.head.p, play.aim, play.land); }
+async function readyShot() {
+  const b = play.head, land = play.land, d = toPin(), lie = lieHere(), t = land.suggest(b.p); play.aim = Math.atan2(t.x - b.p.x, -(t.z - b.p.z)); swing.released = null; swing.pull = 0; arm.stage = 'off';
+  choose(lie === 'green' || d < 7 && lie !== 'sand' ? 'putt' : d < SHOTS.chip.max * .95 ? 'chip' : 'full'); address();
+  golfer.arrive = play.first ? 0 : .62; golfer.snapTo(play.first ? 'address' : 'jog');
+  const c = herd.caddie, a = play.aim; c.post = [b.p.x + Math.sin(a) * 2.6 - Math.cos(a) * 2.9, b.p.z - Math.cos(a) * 2.6 - Math.sin(a) * 2.9]; if (Math.hypot(c.x - c.post[0], c.z - c.post[1]) > 14) { c.x = c.post[0] - Math.sin(a) * 9 - Math.cos(a) * 3; c.z = c.post[1] + Math.cos(a) * 9 - Math.sin(a) * 3; }
+  look('aim'); play.phase = 'aim'; $('hint').lastElementChild.textContent = play.first ? 'Slide to aim, pull down, let go' : 'Pull down to the flag mark'; ui.aiming(true);
+  const shot = await clock.until(() => swing.released); play.phase = 'watch'; play.aim = shot.aim; store.swung++; ui.aiming(false); return shot;
+}
+async function hit({ power, kind, aim }) {
+  const b = play.head, land = play.land, lie = lieHere(); play.strokes++; ui.score(); address(); golfer.swing(); sound.whoosh(power); await clock.until(() => !golfer.strike || golfer.strike.hit);
+  const from = b.p.clone(); b.dry.copy(from); b.age = 0; b.leaf = null; launch(kind, power, aim, lie, b.v); play.heading.set(Math.sin(aim), 0, -Math.cos(aim)); b.spin.set(Math.random() - .5, (Math.random() - .5) * .8, Math.random() - .5).normalize().multiplyScalar(kind === 'putt' ? 0 : 9 + power * 12);
+  if (play.first) await breakClub(b, power, kind); else { sound.hit(power); buzz(20); if (kind !== 'putt') bits.burst(b.p, { n: 12, colours: lie === 'sand' ? ['#f3e0a6'] : ['#5aa83f', '#7a5236', '#86cb4e'], speed: 3, up: 4 }); }
+  b.mode = kind === 'putt' ? 'roll' : 'air'; look('follow'); herd.alarm(b.p, 5); await clock.sleep(.25);
+  await clock.until(() => !['air', 'roll'].includes(b.mode)); if (b.mode === 'rest') await clock.sleep(.35, true);
+}
+async function breakClub(b, power, kind) {
+  unglue(); b.p.y = Math.max(b.p.y, play.land.height(b.p.x, b.p.z) + HEAD + .1); const a = (Math.random() - .5) * .09, x = b.v.x; b.v.x = x * Math.cos(a) - b.v.z * Math.sin(a); b.v.z = x * Math.sin(a) + b.v.z * Math.cos(a);
+  const p = play.pellet, d = play.heading; p.p.copy(pill.position); p.v.set(d.x * 1.6 - d.z * .9, 3.4, d.z * 1.6 + d.x * .9); p.live = true; b.mode = kind === 'putt' ? 'roll' : 'air';
+  sound.crack(); buzz([40, 40, 90]); lens.shake = 1; bits.burst(b.p, { n: 22, colours: ['#e9d8a6', '#c4ccd1', '#5aa83f'], speed: 4, up: 5 }); look('snap', true); clock.slow = calm ? .3 : .045; ui.shout('Crack!', play.index ? 'Again?!' : 'That was the club', 1.5); await clock.sleep(1.25, true); clock.slow = 1;
+  golfer.pose = 'stare'; golfer.strike = null; $('shout').classList.remove('on');
+  const q = herd.lunch; q.act = 'go'; q.goal = { get x() { return p.p.x - Math.sin(q.yaw) * .85; }, get z() { return p.p.z - Math.cos(q.yaw) * .85; }, near: .25, speed: 2.4, then: eatBall };
+}
+const eatBall = async q => { q.act = 'eat'; try { await clock.sleep(.7); sound.munch(); play.pellet.live = false; pill.visible = false; await clock.sleep(.6); q.act = 'chew'; await clock.sleep(1.3); if (play.view === 'ruling') { sound.gulp(); sound.bleat({ at: .25 }); } q.act = 'watch'; } catch (e) { if (e !== QUIT) throw e; } };
+async function ruling() {                                 // back at the tee: the ball, the goat, the law
+  const b = play.head, p = play.pellet, q = herd.lunch, d = play.heading, held = b.mode; await wipe(true); golfer.root.position.y = play.land.height(golfer.root.position.x, golfer.root.position.z); golfer.snapTo('stare'); p.live = false; pill.visible = true; const g = golfer.root.position, r = v3(-d.z, 0, d.x);
+  p.p.copy(g).addScaledVector(r, 1.9).addScaledVector(d, .3); p.p.y = play.land.height(p.p.x, p.p.z) + .1; pill.position.copy(p.p); q.x = p.p.x + d.x * 4.2 - r.x * .8; q.z = p.p.z + d.z * 4.2 - r.z * .8; q.yaw = Math.atan2(-d.x, -d.z); q.act = 'go'; q.goal = { x: p.p.x + d.x * .95, z: p.p.z + d.z * .95, near: .2, speed: 2.3, then: eatBall };
+  look('ruling', true); await wipe(false); await clock.sleep(2.3, true); golfer.pose = 'slump'; ui.say('Ruling from the committee: the ball was lunch. Play the club head instead.', 5); await clock.sleep(3.2, true); b.mode = held; look('aim', true); pill.visible = false; q.act = 'watch';
+}
+function returnHead() {
+  const b = play.head, land = play.land, q = v3(), start = b.dry.clone(), back = land.pointAt(land.along(start.x, start.z).s);
+  for (let k = 0; k <= 1; k += .05) { q.set(lerp(start.x, back.x, k), 0, lerp(start.z, back.z, k)); if (land.height(q.x, q.z) > WATERLINE + .45 && land.edge.path(q.x, q.z) < 48) break; }
+  if (land.height(q.x, q.z) < WATERLINE + .3) q.set(0, 0, -5); b.p.set(q.x, land.height(q.x, q.z) + HEAD, q.z); b.v.set(0, 0, 0); b.mode = 'rest'; loose.visible = true; sound.bleat();
+}
+async function mercy() {
+  const b = play.head, c = play.land.cup, q = herd.caddie, a = play.aim; ui.say('Ten strokes. The caddie will take it from here.', 3.5); q.x = c.x - 6; q.z = c.z + 3; q.act = 'go'; loose.visible = false; look('cup', true); q.goal = { x: c.x - .9, z: c.z + .3, near: .3, speed: 3, then() {} }; await clock.until(() => q.act !== 'go' && true); q.act = 'eat'; await clock.sleep(.6, true); b.p.set(c.x, c.y + .5, c.z); loose.visible = true; b.v.set(0, 0, 0); b.mode = 'sunk'; q.act = 'wait'; q.post = [q.x, q.z]; await clock.sleep(.3);
+}
+async function celebrate() {
+  const over = play.strokes - play.hole.par, c = play.land.cup, d = play.heading; play.phase = 'party'; sound.sunk(over <= 0); buzz([30, 40, 30]); look('cup'); lens.t = clock.t; const a = Math.atan2(d.x, d.z);
+  bits.burst(v3(c.x, c.y + .4, c.z), { n: 90, colours: ['#e23a2e', '#ffc934', '#ffffff', '#35a7c4', '#ff8fa3'], speed: 4, up: 11, life: 2.6, size: .13, pull: 4.5, spread: 1 }); herd.party(over <= 1 ? 4.5 : 2); await clock.sleep(.35);
+  golfer.root.position.set(c.x - 2.3, 0, c.z - .9); golfer.root.position.y = play.land.height(c.x - 2.3, c.z - .9); golfer.root.rotation.set(0, .55, 0); golfer.snapTo(over <= 1 ? 'cheer' : 'slump');
+  ui.shout(play.strokes === 1 ? 'Goat in one!' : RESULT(over), play.strokes === 1 ? 'With the wrong end of a club' : `${play.strokes} strokes, ${versus(over).toLowerCase()}`, 3.2); await clock.sleep(3.1, true);
+  store.round.scores[play.index] = play.strokes; store.round.next = play.index + 1; keep(); scorecard(pick(REMARK[over < 0 ? 'good' : over < 2 ? 'ok' : 'bad'])); play.phase = 'card';
+}
+const total = s => s.reduce((a, b) => a + b, 0), parTo = n => total(HOLES.slice(0, n).map(h => h.par));
+function scorecard(note) {
+  const s = store.round.scores, n = s.length, done = n >= HOLES.length, card = $('card'), over = total(s) - parTo(n); if (done && (store.best === null || total(s) < store.best)) { store.best = total(s); keep(); note = 'Your best round yet. ' + note; }
+  const rank = over <= -5 ? 'Greatest of all time' : over <= 0 ? 'Honorary goat' : over <= 6 ? 'Friend of the herd' : over <= 14 ? 'Promising kid' : 'Free lawn care';
+  card.querySelector('h2').textContent = done ? rank : versus(s[n - 1] - HOLES[n - 1].par); card.querySelector('.note').textContent = note;
+  card.querySelector('.boxes').innerHTML = HOLES.map((_, i) => `<div class="h">${i + 1}</div>`).join('') + HOLES.map(h => `<div class="p">${h.par}</div>`).join('') + HOLES.map((h, i) => `<div class="s ${s[i] === undefined ? '' : s[i] < h.par ? 'under' : s[i] > h.par ? 'over' : ''}">${s[i] ?? '&nbsp;'}</div>`).join('');
+  card.querySelector('.sum').innerHTML = [[total(s), 'strokes'], [over > 0 ? '+' + over : over || 'E', 'to par'], ...(store.best !== null ? [[store.best, 'best round']] : [])].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('next').textContent = done ? 'Play again' : 'Next hole'; $('copy').hidden = !done; card.hidden = false; if (done) sound.fanfare();
+}
+let nextPressed = false; $('next').addEventListener('click', () => { nextPressed = true; sound.ui(); });
+const copyText = async (text, button) => { const was = button.textContent; try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { button.textContent = 'Couldn’t copy here'; } setTimeout(() => button.textContent = was, 1600); };
+$('copy').addEventListener('click', () => { const s = store.round.scores, over = total(s) - parTo(9); copyText(`Old Goat Golf Club: ${total(s)} strokes (${over > 0 ? '+' + over : over || 'level'}), ${s.join(' ')}. My club broke nine times.${LINK ? ' ' + LINK : ''}`, $('copy')); });
+
+async function round() {
+  try {
+    for (;;) { while (store.round.next < HOLES.length) { await playHole(store.round.next); nextPressed = false; await clock.until(() => nextPressed); } store.round = { next: 0, scores: [] }; keep(); }
+  } catch (e) { if (e !== QUIT) throw e; }
+}
+function title() {
+  clock.quit(); clock.slow = 1; thumb.id = null; play.phase = 'title'; $('hud').hidden = $('card').hidden = true; $('title').hidden = false; $('wipe').classList.remove('on'); bits.update(99);
+  tee(0); herd.pose(play.land); golfer.root.position.set(0, play.land.height(0, 0), 0); golfer.root.rotation.set(0, 0, 0); golfer.snapTo('lean'); pill.visible = false; look('title', true);
+  const n = store.round.next; $('start').textContent = n > 0 && n < HOLES.length ? `Continue hole ${n + 1}` : 'Tee off'; $('again').hidden = !(n > 0 && n < HOLES.length); $('start').hidden = $('extras').hidden = false; $('status').textContent = store.best !== null ? `Your best round: ${store.best}` : 'Nine holes. Run by goats.'; paintArm();
+}
+const begin = fresh => { sound.wake(); sound.bleat(); if (fresh || store.round.next >= HOLES.length) { store.round = { next: 0, scores: [] }; keep(); } if (store.arm && !arm.on) arm.enable().then(paintArm); round(); };
+$('start').addEventListener('click', () => begin(false)); $('again').addEventListener('click', () => begin(true)); $('leave').addEventListener('click', () => { sound.ui(); title(); });
+
+/* Sharing: the code is drawn from the address this copy is being played at, so it is right wherever the game is hosted.
+   Inside Claude's frame the page can't see a shareable address, and claude.ai links open the Claude app, so sharing stays hidden there. */
+const LINK = self === top && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+const library = src => new Promise((yes, no) => { const s = document.createElement('script'); s.src = src; s.onload = yes; s.onerror = no; document.head.append(s); });
+async function drawCode() {
+  const box = $('code'); if (box.firstChild) return;
+  try {
+    if (!window.qrcode) await library('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+    const q = qrcode(0, 'M'); q.addData(LINK); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 3} ${y + 3}h1v1h-1z`;
+    box.innerHTML = `<svg viewBox="0 0 ${n + 6} ${n + 6}" role="img" aria-label="QR code for this game" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 6}v${n + 6}H0z"/><path fill="#12331f" d="${d}"/></svg>`;
+  } catch { box.textContent = 'The code could not be drawn just now. The link below works too.'; }
+}
+$('invite').hidden = !LINK; if (LINK) { const a = document.querySelector('#share a'); a.href = LINK; a.textContent = LINK.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+$('invite').addEventListener('click', () => { sound.ui(); $('share').hidden = false; drawCode(); }); $('closeShare').addEventListener('click', () => { $('share').hidden = true; }); $('copyLink').addEventListener('click', () => copyText(LINK, $('copyLink')));
+
+/* ───────────── things that knock into things ───────────── */
+function told(what, data) {
+  const b = play.head, p = b.p;
+  if (what === 'bounce') { const k = clamp(data.hard / 26); sound.thud(k, data.surface === SURFACES.sand); if (k > .12) { bits.burst(p, { n: 4 + k * 14 | 0, colours: data.surface === SURFACES.sand ? [play.hole.cheese ? '#ffd23f' : '#f3e0a6'] : ['#5aa83f', '#86cb4e', '#7a5236'], speed: 2 + k * 3, up: 2 + k * 5 }); herd.alarm(p, 6.5); } b.spin.multiplyScalar(.55); }
+  else if (what === 'splash') { sound.splash(); bits.burst(p, { n: 46, colours: ['#ffffff', '#bfeaf5', '#35a7c4'], speed: 3.5, up: 9, size: .1 }); loose.visible = false; }
+  else if (what === 'leaves') { sound.leaves(); bits.burst(p, { n: 16, colours: ['#5da84e', '#9ad05a', '#2f7a43'], speed: 2.5, up: 1, pull: 4, life: 1.6 }); }
+  else if (what === 'knock') sound.wood(); else if (what === 'pole') { sound.pole(); ui.shout('Clang!', '', .8); } else if (what === 'lip') { sound.tap(); ui.say('Lipped out! Softer.', 2); }
+  else if (what === 'giant') { sound.wood(); const g = herd.goats.find(q => q.role === 'giant'); if (g && !g.cool) { g.cool = g.wait = 1.6; sound.bleat({ size: 3.2, vol: .5, long: 1.4 }); lens.shake = .8; ui.say('He felt that.', 2); } }
+}
+function meetGoat(b) {
+  if (b.mode === 'roll' && Math.hypot(b.v.x, b.v.z) < 1.2) return; const q = herd.bump(b.p); if (!q) return;
+  const flat = Math.hypot(b.v.x, b.v.z), c = play.land.cup; b.mode = 'air'; bits.burst(b.p, { n: 8, colours: ['#fffaf0', '#ffc934'], speed: 3, up: 4 });
+  if (q.role === 'golden') { const dx = c.x - b.p.x, dz = c.z - b.p.z, d = Math.hypot(dx, dz), reach = clamp(d - 3.5, 1.5, 95), v = Math.sqrt(reach * GRAVITY / Math.sin(1.9)); b.v.set(dx / d * v * Math.cos(.95), v * Math.sin(.95), dz / d * v * Math.cos(.95)); sound.butt(.8); sound.fanfare(); ui.shout('G.O.A.T. assist!', '', 1.5); bits.burst(b.p, { n: 30, colours: ['#ffc934', '#fff3c4'], speed: 4, up: 7 }); }
+  else if (q.role === 'ram') { const k = 11 + Math.random() * 5, toward = Math.atan2(c.x - b.p.x, c.z - b.p.z), a = lerp(q.yaw, q.yaw + wrap(toward - q.yaw), .35) + (Math.random() - .5) * .5; b.v.set(Math.sin(a) * k, 6 + Math.random() * 3, Math.cos(a) * k); sound.butt(1.3); lens.shake = .6; ui.shout('Headbutt!', '', .9); q.act = 'graze'; q.cool = 3; q.wait = 3; }
+  else { const nx = (b.p.x - q.x) / (Math.hypot(b.p.x - q.x, b.p.z - q.z) || 1), nz = (b.p.z - q.z) / (Math.hypot(b.p.x - q.x, b.p.z - q.z) || 1), into = b.v.x * nx + b.v.z * nz; b.v.x = (b.v.x - 1.7 * Math.min(0, into) * nx) * .55 + nx * 2.5; b.v.z = (b.v.z - 1.7 * Math.min(0, into) * nz) * .55 + nz * 2.5; b.v.y = 3.5 + Math.min(4, flat * .15); sound.butt(q.role === 'driver' ? 1 : 1 / q.size); if (q.act !== 'float' && q.role !== 'driver') herd.scare(q, b.p); if (Math.random() < .6) ui.shout(pick(['Baa!', 'Bonk!', 'Meh!', 'Oi!']), '', .7); }
+}
+
+/* ───────────── frame ───────────── */
+const trail = [], probe = { p: v3(), v: v3(), dry: v3(), age: 0 }; let bank = 0;
+function previews() {
+  dots.clear(); target.visible = false; const b = play.head;
+  if (play.phase === 'aim') {
+    const lie = lieHere(), aim = play.aim + swing.wobble(), pull = swing.pull > .06 ? swing.pull : 0;
+    if (pull && !arm.on) {
+      launch(play.kind, pull, aim, lie, probe.v); probe.p.copy(b.p);
+      if (play.kind === 'putt') { const L = pull * maxReach(); for (let d = 1; d < L; d += Math.max(.8, L / 22)) { const x = b.p.x + Math.sin(aim) * d, z = b.p.z - Math.cos(aim) * d; dots.place(x, play.land.height(x, z) + .12, z, .07); } probe.p.set(b.p.x + Math.sin(aim) * L, 0, b.p.z - Math.cos(aim) * L); }
+      else { const total = 2 * probe.v.y / GRAVITY, gap = total / 24; let t = 0; for (let i = 0; i < 200; i++) { const dt = .02; t += dt; probe.v.y -= GRAVITY * dt; probe.p.addScaledVector(probe.v, dt); if (t > gap * (dots.mesh.count + 1) && dots.mesh.count < 40) dots.place(probe.p.x, probe.p.y, probe.p.z, .06 + probe.p.distanceTo(camera.position) * .0045); if (probe.p.y < play.land.height(probe.p.x, probe.p.z)) break; } }
+      probe.p.y = play.land.height(probe.p.x, probe.p.z) + .12; target.visible = true; target.position.copy(probe.p); target.scale.setScalar((play.kind === 'putt' ? .3 : .7) + probe.p.distanceTo(camera.position) * .018); play.land.slope(probe.p.x, probe.p.z, _t); target.quaternion.setFromUnitVectors(UP, _t.set(-_t.x, 1, -_t.z).normalize());
+    } else for (let d = 1; d < 9; d += .8) { const x = b.p.x + Math.sin(aim) * d, z = b.p.z - Math.cos(aim) * d; dots.place(x, play.land.height(x, z) + .12, z, .075 * (1 - d / 11)); }
+  } else if (b.mode === 'air' || b.mode === 'roll' && trail.length) trail.forEach((p, i) => dots.place(p.x, p.y, p.z, (.05 + p.distanceTo(camera.position) * .004) * i / trail.length));
+  dots.done();
+}
+const _spin = new Quaternion(), _flat = new Quaternion();
+function world_step(dt) {
+  const b = play.head, live = b.mode === 'air' || b.mode === 'roll', busy = play.phase === 'watch';
+  if (live && busy) {
+    bank = Math.min(bank + dt, .1); const club = CLUBS[play.hole.club]; while (bank >= 1 / 120 && (b.mode === 'air' || b.mode === 'roll')) { bank -= 1 / 120; step(b, 1 / 120, play.land, club, play.wind, told); if (b.mode === 'air' || b.mode === 'roll') meetGoat(b); }
+    const flat = Math.hypot(b.v.x, b.v.z); if (flat > 2.5) play.heading.lerp(_t.set(b.v.x / flat, 0, b.v.z / flat), ease(2.6, dt)).normalize();
+    loose.position.copy(b.p); const s = b.spin.length();
+    if (b.mode === 'air' && s > .1) loose.quaternion.premultiply(_spin.setFromAxisAngle(_t.copy(b.spin).divideScalar(s), s * dt));
+    else { play.land.slope(b.p.x, b.p.z, _t); _flat.setFromUnitVectors(UP, _t.set(-_t.x, 1, -_t.z).normalize()); _t.set(1, 0, 0).applyQuaternion(loose.quaternion); _flat.multiply(_spin.setFromAxisAngle(UP, Math.atan2(-_t.z, _t.x) + flat * dt * .45)); loose.quaternion.slerp(_flat, ease(14, dt)); }
+    trail.push(b.p.clone()); if (trail.length > 26) trail.shift();
+  } else { trail.length = 0; bank = 0; if (b.mode === 'rest') loose.position.copy(b.p); }
+  if (b.mode === 'sunk') { const c = play.land.cup; loose.position.x = lerp(loose.position.x, c.x, ease(12, dt)); loose.position.z = lerp(loose.position.z, c.z, ease(12, dt)); loose.position.y = Math.max(c.y - .9, loose.position.y - dt * 3.5); }
+  const p = play.pellet; if (p.live) { p.v.y -= GRAVITY * dt; p.p.addScaledVector(p.v, dt); const g = play.land.height(p.p.x, p.p.z) + .1; if (p.p.y < g) { p.p.y = g; p.v.y *= -.35; p.v.x *= .8; p.v.z *= .8; } pill.position.copy(p.p); }
+}
+const stare = v3(); let fps = { t: 0, n: 0, level: 0, last: 0, settled: false }, ratio = 1;
+const stage = { w: 1, h: 1 };                              // the game's own box, which phone toolbars resize as they slide away
+function resize() { const w = stage.w = $('game').clientWidth || 1, h = stage.h = $('game').clientHeight || 1; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w > h ? 44 : 58; camera.updateProjectionMatrix(); }
+const LEVELS = [2, 1.6, 1.25, 1]; const setLevel = n => { fps.level = n; ratio = Math.min(devicePixelRatio || 1, LEVELS[n]); resize(); };
+function governor(real) {                                  // drop resolution on phones that can't keep up; put it back if that did not help
+  if (fps.settled || real > .2) return; fps.t += real; fps.n++; if (fps.t < 1.5) return; const ms = fps.t / fps.n * 1000; fps.t = fps.n = 0;
+  if (fps.last && ms > fps.last * .9) { setLevel(Math.max(0, fps.level - 1)); fps.settled = true; return; } fps.last = 0;
+  if (ms > 21 && fps.level < LEVELS.length - 1) { fps.last = ms; setLevel(fps.level + 1); }
+}
+function advance(real) {
+  const dt = Math.min(real, .05); clock.tick(dt); const slow = dt * clock.slow, land = play.land, b = play.head;
+  if (play.phase === 'aim') { golfer.pull += ((swing.pull > .02 ? .25 + swing.pull * 2.05 : Math.sin(clock.t * 2.6) * .035) - golfer.pull) * ease(arm.on ? 14 : 18, dt); golfer.shake = swing.pull > .88 ? Math.sin(clock.t * 44) * .012 * (swing.pull - .8) * 5 : 0; address(); if (swing.pull) golfer.arrive = 0; golfer.jogIn(dt, play.aim, land); } else golfer.shake = 0;
+  golfer.update(slow); world_step(slow);
+  if (play.phase === 'title') stare.copy(camera.position); else if (play.phase === 'party' || play.phase === 'card') stare.copy(golfer.root.position).y += 1.6; else stare.copy(b.p);
+  herd.update(slow, clock.t, { at: stare, live: play.phase === 'watch' && (b.mode === 'air' || b.mode === 'roll'), still: play.phase === 'aim' ? b.p : null }); bits.update(slow); world.update(dt, clock.t, play.wind);
+  film(clock.slow < .5 ? dt : slow); if (play.phase === 'aim') world.clearView(camera.position, b.p); else if (play.phase === 'party') world.clearView(camera.position, land.cup);
+  blobs.clear(); herd.draw(land); const g = golfer.root.position; shadow(land, g.x, g.y, g.z, .52, .52); if (loose.visible && b.mode !== 'sunk') shadow(land, loose.position.x, loose.position.y - HEAD, loose.position.z, .3, .3); if (pill.visible) shadow(land, pill.position.x, pill.position.y - .1, pill.position.z, .13, .13); if (world.cart) shadow(land, world.cart.position.x, world.cart.position.y, world.cart.position.z, 1.2, 1.8, world.cart.rotation.y); blobs.done();
+  airLight.intensity = HOURS[play.hole.hour].ambient * (play.view === 'snap' || play.view === 'ruling' ? 1.32 : 1);
+  previews(); ui.frame(); if (!$('grip').hidden) $('grip').firstElementChild.textContent = { off: 'Hold to swing', settle: 'Keep still…', back: 'Swing!', down: 'Swing!' }[arm.stage]; if (play.phase !== 'title') sound.ambience(dt);
+}
+let then = 0, running = true;
+function frame(now) { if (!running) return; requestAnimationFrame(frame); const real = then ? (now - then) / 1000 : .016; then = now; advance(real); renderer.render(scene, camera); governor(real); }
+document.addEventListener('visibilitychange', () => { then = 0; if (!document.hidden) sound.wake(); }); new ResizeObserver(resize).observe($('game'));
+$('view').addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; $('hud').hidden = true; $('title').hidden = false; $('start').hidden = $('extras').hidden = true; $('status').textContent = 'Your phone needed its graphics back. Reload to carry on from this hole.'; });
+document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault());
+
+paintMute(); setLevel(0); title(); requestAnimationFrame(frame); window.claude?.hot?.snapshot?.(() => store);
+document.fonts?.load('700 40px Rubik').catch(() => {});
+window.oldGoat = { sound, scorecard, powerFor, play, golfer, herd, arm, swing, store, clock, world, lens, advance, renderer, scene, camera, stop() { running = false; }, start() { running = true; then = 0; requestAnimationFrame(frame); } };   // for tinkering in the console
+</script>
+</body>
+</html>
