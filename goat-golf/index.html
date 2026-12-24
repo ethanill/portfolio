@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Old Goat Golf Club</title>
-<meta name="claude:search" content="A cartoon 3D golf game for phones with a British sense of humour. You are a 60-year-old man with short black hair on a course run entirely by goats. The first swing of every hole breaks the club, a goat eats the ball, and you finish by knocking the club head into the cup. Nine themed holes include a village green, an open-plan office, a cheese moon, a castle moat, a pub and a snowed-in railway. One-thumb or arm swing. Also called goat golf, funny mini golf.">
+<title>TopGoat</title>
+<meta name="claude:search" content="A cartoon 3D golf game for phones with a British sense of humour, set in Cornwall. You are a 60-year-old man with short black hair on a course run by goats. Every first swing breaks the club, a goat eats the ball, and you finish by knocking the club head into the cup. Points for tidy golf and for hitting goats. Nine holes include a fishing village, an office, a cheese moon, a castle and a moorland pub. Thumb or arm swing. Also called goat golf.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#3c9be0">
-<meta name="description" content="Nine holes of golf on a course run by goats. Your club will break. Sorry.">
+<meta name="description" content="Nine holes of golf in Cornwall, on a course run by goats. Your club will break. Sorry.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,13 +48,16 @@ p{margin:0}
 #hole{padding:9px 14px 8px;line-height:1.15;white-space:nowrap}
 #hole b{display:block;font:400 17px/1.1 var(--big)}
 #hole span{font-size:14px;color:var(--soft)}
-#shotsTaken{padding:7px 14px 6px;text-align:center;line-height:1.1}
-#shotsTaken b{display:block;font:400 22px/1.1 var(--big)}
-#shotsTaken span{font-size:13px;color:var(--soft)}
+#hud .tally{padding:7px 12px 6px;text-align:center;line-height:1.1;min-width:62px}
+#hud .tally b{display:block;font:400 22px/1.1 var(--big)}
+#hud .tally span{font-size:13px;color:var(--soft)}
 #hud .gap{flex:1}
-#wind{white-space:nowrap;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+#wind{position:absolute;left:12px;top:76px;white-space:nowrap;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
 #wind small{font-size:inherit}
 #wind svg{width:26px;height:26px;transition:transform .2s}
+#hud .pop{position:absolute;transform:translate(-50%,-50%);font:400 30px/1 var(--big);color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink);animation:rise 1.25s cubic-bezier(.2,.8,.4,1) forwards}
+#hud .pop.gold{color:var(--cheese);font-size:42px}
+@keyframes rise{0%{transform:translate(-50%,-20%) scale(.4)}18%{transform:translate(-50%,-70%) scale(1.15)}70%{opacity:1}100%{transform:translate(-50%,-270%);opacity:0}}
 #hud .icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
 #hud .icon svg,#title .icon svg{width:24px;height:24px}
 #pin{position:absolute;left:0;top:0;padding:3px 10px 4px;font:700 15px/1.2 var(--text);border-radius:10px;white-space:nowrap;will-change:transform}
@@ -91,18 +94,19 @@ p{margin:0}
 #shout{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 clamp(40px,14vw,84px)/1 var(--big);color:#fff;opacity:0;padding:0 8px;
   text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),0 9px 0 rgba(18,51,31,.35)}
 #shout.long{font-size:clamp(34px,11vw,66px)}
-#shout small{display:block;text-wrap:balance;padding:0 18px;font:700 19px/1.3 var(--text);margin-top:12px;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
+#shout small{display:block;white-space:pre-line;text-wrap:balance;padding:0 18px;font:700 19px/1.3 var(--text);margin-top:12px;text-shadow:0 2px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink)}
 #shout.on{opacity:1;animation:pop .45s cubic-bezier(.2,1.7,.4,1)}
 @keyframes pop{0%{transform:scale(.3) rotate(-9deg)}100%{transform:none}}
-@media (max-width:374px){#hud{padding:8px}#hud .top{gap:5px}#hole,#shotsTaken{padding-left:9px;padding-right:9px}#hole b{font-size:15px}#wind{padding:4px 7px;gap:3px}#wind svg{width:20px;height:20px}#hud .icon{width:40px}#wind small{display:none}}
-@media (max-height:520px) and (orientation:landscape){#meter,#armToggle{bottom:16px}#meter{height:56vh}#reach{bottom:92px}#grip{bottom:86px;left:auto;right:150px;width:112px;height:112px;font-size:18px}#clubs{left:auto;right:56px;width:320px;margin:0;bottom:12px}#bubble{top:66px}#hint{bottom:92px;left:auto;width:330px;right:56px;padding:0}#hint i{display:none}}
+@media (max-width:374px){#hud{padding:8px}#hud .top{gap:5px}#hole,#hud .tally{padding-left:8px;padding-right:8px}#hud .tally{min-width:52px}#hud .tally b{font-size:18px}#hole b{font-size:15px}#wind{padding:4px 7px;gap:3px}#wind svg{width:20px;height:20px}#hud .icon{width:40px}#wind small{display:none}}
+@media (max-height:520px) and (orientation:landscape){#meter,#armToggle{bottom:16px}#meter{height:56vh}#wind{top:70px}#reach{bottom:92px}#grip{bottom:86px;left:auto;right:150px;width:112px;height:112px;font-size:18px}#clubs{left:auto;right:56px;width:320px;margin:0;bottom:12px}#bubble{top:66px}#hint{bottom:92px;left:auto;width:330px;right:56px;padding:0}#hint i{display:none}}
 </style>
 <div class="layer" id="hud" hidden>
   <div class="top">
     <div class="plate" id="hole"><b></b><span></span></div>
-    <div class="plate" id="shotsTaken"><b class="num">0</b><span>strokes</span></div>
+    <div class="plate tally" id="shotsTaken"><b>0</b><span>strokes</span></div>
+    <div class="plate tally" id="points"><b>0</b><span>points</span></div>
     <div class="gap"></div>
-    <div class="plate" id="wind"><svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M5 11l7-7 7 7"/></svg><span></span></div>
+    <div class="plate" id="wind" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4M5 11l7-7 7 7"/></svg><span></span></div>
     <button class="plate icon" id="mute" aria-label="Sound"></button>
     <button class="plate icon" id="leave" aria-label="Leave the round"><svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
@@ -126,29 +130,31 @@ p{margin:0}
 </div>
 
 <style>
-#title{display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(5vh,20px) 16px 26px}
-#title h1{font-size:clamp(46px,16.5vw,96px);line-height:.92;color:#fff;
+#title{display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(5vh,20px) 14px 16px}
+#title h1{font-size:clamp(46px,17vw,100px);line-height:.92;color:#fff;
   text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 11px 0 rgba(18,51,31,.3)}
 #title h1 span{display:block;font-size:.56em;margin-top:.16em}
+#title .sponsor{padding:7px 14px;border-radius:12px;background:var(--cheese);color:var(--ink);font-size:13px;line-height:1.3;text-shadow:none;transform:rotate(-1deg);box-shadow:0 3px 0 rgba(18,51,31,.28);max-width:300px;text-wrap:balance}
 #title .foot{margin-top:auto;display:grid;gap:12px;justify-items:center;width:100%}
 #title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #title .press{min-width:min(270px,78vw);min-height:64px;font-size:25px}
 #title .press.quiet{min-width:0;min-height:50px;font-size:17px;padding:0 20px}
 #title .icon{padding:0 14px!important;display:grid;place-items:center}
 #title p{font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink),1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 -1.5px 0 var(--ink),1px 1px 0 var(--ink),-1px 1px 0 var(--ink)}
-@media (max-height:520px) and (orientation:landscape){#title{width:54%;padding:16px 10px 16px 22px}#title h1{font-size:min(8.2vw,60px)}#title .press{min-height:56px}#title .press.quiet{padding:0 14px;font-size:15px;min-height:46px}}
+@media (max-height:520px) and (orientation:landscape){#title{width:54%;padding:16px 10px 16px 22px}#title h1{font-size:min(8.2vw,60px)}#title .press{min-height:56px}#title .press.quiet{padding:0 12px;font-size:15px;min-height:44px}#title .foot{gap:8px}}
 </style>
 <section class="layer" id="title">
-  <h1>Old Goat<span>Golf Club</span></h1>
+  <h1>TopGoat<span>Cornwall</span></h1>
   <div class="foot">
     <p id="status">Putting the kettle on…</p>
     <button class="press" id="start" hidden>Tee off</button>
     <div class="row" id="extras" hidden>
       <button class="press quiet" id="again" hidden>New round</button>
-      <button class="press quiet" id="armTitle" hidden>Swing with your arm</button>
-      <button class="press quiet" id="invite">Share with QR</button>
+      <button class="press quiet" id="armTitle" hidden>Arm swing</button>
+      <button class="press quiet" id="invite">Share QR</button>
       <button class="press quiet icon" id="mute2" aria-label="Sound"></button>
     </div>
+    <p class="sponsor">Sponsored by the British Goat Society monthly journal. They haven’t been told.</p>
   </div>
 </section>
 
@@ -168,13 +174,29 @@ p{margin:0}
 #card .boxes .s{font:400 19px/1.5 var(--big);border-top:1px solid var(--line)}
 #card .boxes .s.under{background:var(--cheese)}
 #card .boxes .s.over{color:var(--red)}
+#card .boxes .g{font-size:13px;padding:4px 0;border-top:1px solid var(--line);background:#eef5ea}
+#card .key{margin-top:5px;font-size:13px;color:var(--soft)}
+#card .advert{margin-top:12px;font-size:13px;line-height:1.35;color:var(--soft)}
 #card .sum{display:flex;justify-content:center;gap:28px;margin-top:14px}
 #card .sum b{display:block;font:400 34px/1.1 var(--big)}
 #card .sum span{font-size:14px;color:var(--soft)}
 #code svg{display:block;width:min(100%,264px);margin:14px auto 10px;border-radius:12px}
 #share a{overflow-wrap:anywhere;color:var(--ink);font-size:14px;user-select:text;-webkit-user-select:text;pointer-events:auto}
 </style>
-<section class="layer sheet" id="card" hidden><div class="plate"><h2></h2><p class="note"></p><p class="who">Regional Goat Manager, to nobody in particular</p><div class="boxes"></div><div class="sum"></div><button class="press" id="next">Next hole</button><button class="press quiet" id="copy" hidden>Copy score</button></div></section>
+<section class="layer sheet" id="card" hidden><div class="plate"><h2></h2><p class="note"></p><p class="who">Regional Goat Manager, to nobody in particular</p><div class="boxes"></div><p class="key">Hole, par, strokes, goat points</p><div class="sum"></div><button class="press" id="next">Next hole</button><button class="press quiet" id="copy" hidden>Copy score</button><p class="advert"></p></div></section>
+<style>
+#prize{background:rgba(18,51,31,.62)}
+#prize>div{padding:0;background:none;box-shadow:none;overflow:visible}
+#prize .ticket{position:relative;padding:22px 24px 20px;background:var(--cheese);border-radius:20px;transform:rotate(-1.5deg);
+  -webkit-mask:radial-gradient(circle 19px at 100% 14%,#0000 97%,#000) 0 0/100% 100%,radial-gradient(circle 24px at calc(100% - 12px) 0,#0000 97%,#000) 0 0/100% 100%,radial-gradient(circle 17px at calc(100% - 46px) 0,#0000 97%,#000) 0 0/100% 100%;-webkit-mask-composite:source-in,source-in;mask-composite:intersect}
+#prize h2{font-size:28px;padding-right:34px;text-align:left}
+#prize .what{margin:14px 0 0;padding:16px;border-radius:14px;background:var(--milk);text-align:center}
+#prize .what b{display:block;font:400 25px/1.15 var(--big);text-wrap:balance}
+#prize .what span{display:block;margin-top:8px;font-size:16px;line-height:1.4;text-wrap:balance}
+#prize ul{margin:14px 0 0;padding-left:18px;text-align:left;font-size:15px;line-height:1.4}
+#prize li+li{margin-top:5px}
+</style>
+<section class="layer sheet" id="prize" hidden><div><div class="ticket"><h2>First prize. There is no second prize.</h2><div class="what"><b>One Topgolf senior membership, Watford</b><span>Worth £18. For golfers aged 60 and over. Clubs included, with the ends on.</span></div><ul><li>To claim, see whoever sent you this game. They know what they promised.</li><li>Watford is about five hours up the A30, dreckly.</li><li>Not a voucher, so don’t wave it at Topgolf. They’re not involved either.</li><li>Corner eaten by management.</li></ul></div><button class="press" id="prizeDone">Play again</button></div></section>
 <section class="layer sheet" id="share" hidden><div class="plate"><h2>Bring a friend</h2><p>Point a phone camera at this.</p><div id="code"></div><a></a><button class="press quiet" id="copyLink">Copy link</button><button class="press" id="closeShare">Back to the goats</button></div></section>
 
 <style>#wipe{background:#4f9a3c;clip-path:circle(0 at 50% 58%);transition:clip-path .42s cubic-bezier(.6,0,.3,1)}#wipe.on{clip-path:circle(120% at 50% 58%)}</style>
@@ -182,125 +204,136 @@ p{margin:0}
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script type="module">
-addEventListener('error', () => { if (!window.oldGoat) document.getElementById('status').textContent = 'The course needs 3D graphics, and this browser would not start them.'; });
+addEventListener('error', () => { if (!window.topGoat) document.getElementById('status').textContent = 'The course needs 3D graphics, and this browser would not start them.'; });
 if (!window.THREE) await new Promise(done => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'; s.onload = s.onerror = done; document.head.append(s); });
 if (!window.THREE) { const s = document.getElementById('status'), b = document.getElementById('start'); s.textContent = 'The goats could not load the course. Check your connection.'; b.textContent = 'Try again'; b.hidden = false; b.onclick = () => location.reload(); throw new Error('three.js did not load'); }
 /* ───────────── settings ─────────────
    A setting is a whole world: light, ground, what grows there, weather, gravity, what the goats wear, what you hear.
    Nothing else in the game knows which world it is in; it reads these fields.
-   sky    top and low colours; far = snowy peaks, near = hills (null hides them); clouds, stars, ceiling
+   sky    top and low colours; near = distant hills (null hides them); clouds, stars, ceiling
    light  sun colour and strength, sky and soil bounce, ambient strength
    ground rough, fairway, green [light, dark]; sand, shore, deep, water; tile = 0 grass, >0 carpet or paving squares
    grows  [kind, weight] pairs from SCENERY; dense = how many, near = how willing to crowd the fairway; tufts and litter dress the ground
    wear   [item, share of goats] */
 const SETTINGS = {
   village: {
-    sky: { top: '#2f93dd', low: '#d8f0ee', far: '#e6f3f6', near: '#bfe0c0', clouds: true }, light: { sun: '#fff2cf', k: .74, sky: '#d6ebff', soil: '#b4c596', ambient: .62 },
+    sky: { top: '#2f93dd', low: '#d8f0ee', near: '#a9d3a4', clouds: true }, light: { sun: '#fff2cf', k: .74, sky: '#d6ebff', soil: '#b4c596', ambient: .62 },
     ground: { rough: ['#58a63e', '#3f8a38'], fair: ['#86cb4e', '#74bb45'], green: ['#b1e46d', '#a2d95f'], sand: '#f3e0a6', shore: '#cdbb86', deep: '#1d6f86', water: '#35a7c4' },
-    grows: [['leafy', 6], ['hedge', 2], ['pine', 1]], dense: 185, tufts: ['#5aa83f', '#6fbb48', '#4a9638'], litter: 'flowers', wear: [['flatcap', .3], ['vest', .1]], sounds: ['birds', 'bells', 'bleat'], speaker: 'flatcap', bits: ['#5aa83f', '#86cb4e', '#7a5236'],
+    grows: [['leafy', 5], ['gorse', 4], ['palm', 1.5], ['hedge', 1]], dense: 185, tufts: ['#5aa83f', '#6fbb48', '#4a9638'], litter: 'flowers', wear: [['flatcap', .3], ['vest', .1]], sounds: ['birds', 'bells', 'bleat'], speaker: 'flatcap', bits: ['#5aa83f', '#86cb4e', '#7a5236'],
   },
   office: {
-    sky: { top: '#cfd2c6', low: '#c9ccc2', far: null, near: null, ceiling: true }, light: { sun: '#f3f7ff', k: .42, sky: '#f6f8ff', soil: '#c9c6ba', ambient: .72 },
+    sky: { top: '#cfd2c6', low: '#c9ccc2', near: null, ceiling: true }, light: { sun: '#f3f7ff', k: .42, sky: '#f6f8ff', soil: '#c9c6ba', ambient: .72 },
     ground: { rough: ['#5d6f8a', '#52637d'], fair: ['#b4bfc9', '#a8b4c0'], green: ['#6fc27a', '#62b56e'], sand: '#ffd32e', shore: '#8a8f94', deep: '#4a5866', water: '#7fb7c9', tile: 2.6 },
     grows: [['cabinet', 5], ['desk', 5], ['yucca', 4], ['cooler', 1.5]], near: .3, dense: 170, tufts: null, litter: 'paper', wear: [['tie', .85]], sounds: ['phone', 'typing', 'bleat', 'copier'], speaker: 'tie', dress: 'tie', bits: ['#ffffff', '#ffe066', '#93a5b8'],
   },
   seaside: {
-    sky: { top: '#5fabd6', low: '#eaf1ea', far: null, near: '#fbfaf0', clouds: true }, light: { sun: '#fff6df', k: .78, sky: '#deeefb', soil: '#d8cfa6', ambient: .6 },
+    sky: { top: '#5fabd6', low: '#eaf1ea', near: '#fbfaf0', clouds: true }, light: { sun: '#fff6df', k: .78, sky: '#deeefb', soil: '#d8cfa6', ambient: .6 },
     ground: { rough: ['#efdfb0', '#e2cd95'], fair: ['#9bcf67', '#8bc25c'], green: ['#bfe67c', '#b0dc6e'], sand: '#dba45c', shore: '#cbb27a', deep: '#3f7f86', water: '#5fb3b0' },
-    grows: [['hut', 5], ['parasol', 4], ['deckchair', 4]], near: .26, dense: 150, tufts: ['#b7bd6a', '#a6ad58', '#c8c97e'], litter: 'shells', wear: [['hanky', .6]], sounds: ['gulls', 'waves', 'bleat'], speaker: 'hanky', bits: ['#efdfb0', '#d9c58d', '#9bcf67'],
+    grows: [['hut', 5], ['parasol', 4], ['deckchair', 4], ['palm', 3]], near: .26, dense: 150, tufts: ['#b7bd6a', '#a6ad58', '#c8c97e'], litter: 'shells', wear: [['hanky', .6]], sounds: ['gulls', 'waves', 'bleat'], speaker: 'hanky', bits: ['#efdfb0', '#d9c58d', '#9bcf67'],
   },
   moon: {
-    sky: { top: '#060914', low: '#16283a', far: null, near: '#6d5a2c', stars: true }, light: { sun: '#fffdf2', k: .9, sky: '#c3d0ea', soil: '#b8975a', ambient: .66 }, gravity: 7.5,
+    sky: { top: '#060914', low: '#16283a', near: '#6d5a2c', stars: true }, light: { sun: '#fffdf2', k: .9, sky: '#c3d0ea', soil: '#b8975a', ambient: .66 }, gravity: 7.5,
     ground: { rough: ['#cf9a3a', '#bb842b'], fair: ['#f7df86', '#efd06a'], green: ['#a9e07a', '#99d46c'], sand: '#8f6322', shore: '#8f6322', deep: '#5a3c12', water: '#ffb52e', holes: 1 },
     grows: [['cheeserock', 6], ['dish', 1]], near: .14, dense: 95, tufts: null, litter: null, wear: [['helmet', 1]], sounds: ['radio', 'hum', 'bleat'], speaker: 'helmet', dress: 'helmet', bits: ['#f7df86', '#cf9a3a', '#fff3c4'],
   },
   whitehall: {
-    sky: { top: '#8fa7b8', low: '#dfe3df', far: null, near: '#b9c4c4', clouds: true }, light: { sun: '#fff6e6', k: .56, sky: '#e6edf3', soil: '#b7b7ab', ambient: .7 },
+    sky: { top: '#8fa7b8', low: '#dfe3df', near: '#b9c4c4', clouds: true }, light: { sun: '#fff6e6', k: .56, sky: '#e6edf3', soil: '#b7b7ab', ambient: .7 },
     ground: { rough: ['#b3b0a6', '#a5a298'], fair: ['#6c7075', '#64686d'], green: ['#8fce62', '#80c156'], sand: '#d9c08a', shore: '#8a8f94', deep: '#4a5866', water: '#6f9aa8', tile: 2.2, tarmac: 1 },
     grows: [['leafy', 5], ['lamp', 4], ['phonebox', 3], ['postbox', 2]], near: .3, dense: 150, tufts: null, litter: null, wear: [['bowler', .9]], sounds: ['chimes', 'horn', 'bleat'], speaker: 'bowler', silly: true, bits: ['#b3b0a6', '#6c7075', '#ffffff'],
   },
   castle: {
-    sky: { top: '#73858c', low: '#c3ccc8', far: '#aeb9bd', near: '#94a698' }, light: { sun: '#f2f1e4', k: .46, sky: '#dfe7ea', soil: '#9aa088', ambient: .7 }, weather: 'rain',
+    sky: { top: '#73858c', low: '#c3ccc8', near: '#94a698' }, light: { sun: '#f2f1e4', k: .46, sky: '#dfe7ea', soil: '#9aa088', ambient: .7 }, weather: 'rain',
     ground: { rough: ['#74924e', '#607d42'], fair: ['#98b562', '#8aa857'], green: ['#b3d176', '#a5c56a'], sand: '#cdbb8d', shore: '#8d8262', deep: '#28493f', water: '#4a7d6e' },
     grows: [['deadtree', 4], ['pine', 4], ['turret', 2], ['stone', 2]], near: .14, dense: 150, tufts: ['#7d9350', '#6b8245', '#8f9f5c'], litter: null, wear: [['helm', .55]], sounds: ['wind', 'crow', 'bleat'], speaker: 'helm', coconuts: true, bits: ['#74924e', '#98b562', '#6e5a40'],
   },
   pub: {
-    sky: { top: '#1f3a63', low: '#f0a066', far: '#8f7fa0', near: '#4c5b6b', clouds: true }, light: { sun: '#ffb074', k: .62, sky: '#b4c1ea', soil: '#8a7a5c', ambient: .58 },
+    sky: { top: '#1f3a63', low: '#f0a066', near: '#5d6480', clouds: true }, light: { sun: '#ffb074', k: .62, sky: '#b4c1ea', soil: '#8a7a5c', ambient: .58 },
     ground: { rough: ['#4f8f49', '#3d773e'], fair: ['#7db657', '#6ea74d'], green: ['#a6d566', '#97c85a'], sand: '#e0bf82', shore: '#a98f62', deep: '#1c4a5c', water: '#2f7f98' },
-    grows: [['leafy', 6], ['barrel', 3], ['table', 3], ['lamp', 3]], near: .16, dense: 190, tufts: ['#4a8a45', '#5a9a4e', '#3c7a3c'], litter: null, wear: [['flatcap', .5]], sounds: ['murmur', 'clink', 'bleat'], speaker: 'flatcap', bits: ['#5a9a4e', '#7db657', '#7a5236'],
+    grows: [['leafy', 5], ['gorse', 3], ['barrel', 3], ['table', 3], ['lamp', 3]], near: .16, dense: 190, tufts: ['#4a8a45', '#5a9a4e', '#3c7a3c'], litter: null, wear: [['flatcap', .5]], sounds: ['murmur', 'clink', 'bleat'], speaker: 'flatcap', bits: ['#5a9a4e', '#7db657', '#7a5236'],
   },
   railway: {
-    sky: { top: '#86b2cf', low: '#eef3f5', far: '#ffffff', near: '#e3ecf1', clouds: true }, light: { sun: '#fff8ea', k: .56, sky: '#e3eefa', soil: '#cdd8e0', ambient: .68 }, weather: 'snow',
+    sky: { top: '#86b2cf', low: '#eef3f5', near: '#e3ecf1', clouds: true }, light: { sun: '#fff8ea', k: .56, sky: '#e3eefa', soil: '#cdd8e0', ambient: .68 }, weather: 'snow',
     ground: { rough: ['#f6fafc', '#e2ebf2'], fair: ['#b9dba4', '#abd097'], green: ['#a4da77', '#95ce6a'], sand: '#a9bccb', shore: '#c3d3de', deep: '#3f7f98', water: '#74b4cc' },
     grows: [['snowpine', 8], ['signal', 1.5]], dense: 210, tufts: ['#c9d8c4', '#b7cbb0', '#dbe6da'], litter: null, wear: [['bobble', .65], ['vest', .12]], sounds: ['tannoy', 'wind', 'bleat'], speaker: 'bobble', dress: 'scarf', bits: ['#ffffff', '#e2ebf2', '#b9dba4'],
   },
   henge: {
-    sky: { top: '#4a93bd', low: '#ffd6a3', far: '#f3dcc4', near: '#a9b48c', clouds: true }, light: { sun: '#ffd193', k: .84, sky: '#ffe3cf', soil: '#c2b58a', ambient: .56 },
+    sky: { top: '#4a93bd', low: '#ffd6a3', near: '#a9b48c', clouds: true }, light: { sun: '#ffd193', k: .84, sky: '#ffe3cf', soil: '#c2b58a', ambient: .56 },
     ground: { rough: ['#74a048', '#5f8c3e'], fair: ['#93c955', '#83bb4b'], green: ['#b9e36e', '#aad661'], sand: '#eecf8f', shore: '#b39a62', deep: '#1d5f76', water: '#3a94ab' },
-    grows: [['stone', 3], ['leafy', 5], ['pine', 2]], dense: 170, tufts: ['#7f9f4c', '#93ae58', '#6d8c42'], litter: 'heather', wear: [['druid', .4]], sounds: ['wind', 'birds', 'bleat'], speaker: 'druid', bits: ['#8a9a48', '#a5c552', '#7a5236'],
+    grows: [['stone', 3], ['gorse', 6], ['leafy', 2]], dense: 170, tufts: ['#7f9f4c', '#93ae58', '#6d8c42'], litter: 'heather', wear: [['druid', .4]], sounds: ['wind', 'birds', 'bleat'], speaker: 'druid', bits: ['#8a9a48', '#a5c552', '#7a5236'],
   },
 };
 
 /* ───────────── the round ─────────────
-   Coordinates are [across, distance from tee]. Mesh, paint, physics, scenery, goats and default aim all come from these by way of survey(). */
+   Nine places in Cornwall. Coordinates are [across, distance from tee]. Mesh, paint, physics, scenery, goats and default aim all come from these by way of survey().
+   coast = the land stops in cliffs beyond the green. herd lists only the specialists; the ordinary crowd grows with every hole (see crowdAt). */
 const HOLES = [
-  { name: 'Tea off', setting: 'village', par: 3, club: 'driver', seed: 11, path: [[0, 0], [0, 96]], width: 15, green: [0, 96, 13, 12], cup: [2, 3], tilt: [.01, .02], sand: [[17, 86, 6, 4.5]],
-    landmarks: [['church', -19, 131, .15], ['cottage', 20, 126], ['cottage', -28, 16], ['marquee', 25, 74]], vehicle: 'buggy', herd: { graze: 44, gallery: 34, ram: 0 },
-    signs: [[-7, 9, 'Quiet please. Except Geoffrey.'], [15, 40, 'Keep off the grass. We are eating it.'], [-17, 66, 'Village fête. First prize: grass. Second prize: also grass.']],
+  { name: 'Tea off', place: 'Mousehole', setting: 'village', coast: true, par: 3, club: 'driver', seed: 11, rise: [[-40, 8], [8, 8], [44, 0]], path: [[0, 0], [0, 96]], width: 15, green: [0, 96, 13, 12], cup: [2, 3], tilt: [.01, .02], sand: [[17, 86, 6, 4.5]],
+    landmarks: [['church', -21, 128, .15], ['cottage', 22, 124], ['cottage', -28, 16], ['marquee', 25, 74], ['enginehouse', 44, 118]], traffic: [['buggy']], herd: {},
+    signs: [[-7, 9, 'Quiet please. Except Geoffrey.'], [15, 40, 'Cream teas: jam first. This is not a discussion.'], [-17, 66, 'Sponsored by the British Goat Society monthly journal. They haven’t been told.']],
     repair: 'Your club is brand new. We gave it a good chew, to be sure.', oops: 'That was the club', lunch: 'Ruling from the committee: the ball was lunch. Play the club head instead. Terribly sorry.',
-    heckles: ['Oh, hard luck. Well, not luck.', 'The vicar saw that.', 'He’s gone all the way round the cricket.'], lost: 'It landed in Mrs Henderson’s begonias. She’s ever so cross. One extra stroke.' },
-  { name: 'The open plan', setting: 'office', par: 4, club: 'iron', seed: 23, path: [[0, 0], [0, 78], [20, 112], [58, 130]], width: 14, green: [62, 131, 12, 12], cup: [2, -2], tilt: [-.03, .01], sand: [[46, 142, 6, 4], [-14, 92, 5, 6], [18, 94, 4, 4]],
-    copse: [[24, 74, 13]], landmarks: [['meeting', -2, 136, .1], ['meeting', 86, 152], ['meeting', -34, 56]], vehicle: 'trolley', herd: { graze: 42, gallery: 39, ram: 1 },
+    heckles: ['That was proper awful, my lover.', 'Oh, hard luck. Well, not luck.', 'The vicar saw that.', 'Jam first. Then swing.'], lost: 'It landed in Mrs Trelawney’s begonias. She’s ever so cross. One extra stroke.', wet: 'It’s in the harbour. A fisherman threw it back for being too small. One extra stroke.' },
+  { name: 'The open plan', place: 'Camborne, second floor', setting: 'office', par: 4, club: 'iron', seed: 23, path: [[0, 0], [0, 78], [20, 112], [58, 130]], width: 14, green: [62, 131, 12, 12], cup: [2, -2], tilt: [-.03, .01], sand: [[46, 142, 6, 4], [-14, 92, 5, 6], [18, 94, 4, 4]],
+    copse: [[24, 74, 13]], landmarks: [['meeting', -2, 136, .1], ['meeting', 86, 152], ['meeting', -34, 56]], traffic: [['trolley'], ['chair', 1.9, .1], ['chair', -1.8, .5], ['chair', 1.5, .8]], herd: { ram: 1 },
     signs: [[7, 10, 'This meeting could have been a bleat'], [-12, 74, 'Photocopier out of order. We ate it.'], [-13, 34, 'Regional Goat of the Year. Three years, unopposed.']],
     repair: 'Your club was set in jelly. It’s a prank. HR have been told.', oops: 'That’s coming out of your wages', lunch: 'The ball was in the fridge with a name on it. Somebody ate it. Typical.',
-    heckles: ['Let’s circle back to that shot.', 'I’ve put you down as “a character”.', 'I’ll be honest, that hurt the brand.', 'My door is always open. We ate the door.'], sandy: 'It’s in the jelly. It’s always in the jelly.', lost: 'It went down behind the filing cabinets with the last golfer. One extra stroke.' },
-  { name: 'Pier pressure', setting: 'seaside', par: 3, club: 'wedge', seed: 37, path: [[0, 0], [0, 100]], width: 16, green: [0, 101, 14, 12], cup: [-3, 1], tilt: [.02, -.015], sand: [[-19, 100, 5, 7]], pond: [[2, 55, 74, 19]],
-    landmarks: [['pier', 21, 57, 0], ['van', 19, 126], ['van', -21, 20]], herd: { graze: 38, gallery: 39, ram: 0, float: 7 },
-    signs: [[-7, 9, 'No swimming, no diving, no enjoying yourself'], [15, 22, 'Lifeguard on duty. He can’t swim either.']],
-    repair: 'Club repaired with a stick of rock and some gum. The gum is second-hand.', oops: 'Oh, bother', lunch: 'A seagull wanted the ball. The goat won. We’ve lost a seagull.',
-    heckles: ['Bracing, isn’t it?', 'That’s gone further than the donkeys do.', 'You’ll be wanting a sit down and a scone.'], wet: 'The lifeguard fetched it, under protest. One extra stroke.' },
-  { name: 'The farce awakens', setting: 'moon', par: 4, club: 'putter', seed: 41, craters: true, path: [[0, 0], [-10, 62], [6, 118], [0, 158]], width: 15, green: [0, 160, 13, 13], cup: [3, -3], tilt: [-.02, .025],
-    sand: [[-20, 60, 5, 5], [2, 74, 5, 4.5], [-14, 92, 5.5, 5], [14, 104, 6, 5], [-3, 122, 4.5, 4.5], [19, 132, 5, 6], [-15, 146, 6, 5], [16, 156, 4.5, 6]], landmarks: [['rocket', -19, 122], ['dome', 27, 180]], vehicle: 'saucer', herd: { graze: 50, gallery: 39, ram: 1 },
-    signs: [[7, 9, 'These ARE the goats you’re looking for'], [-15, 24, 'Moon made of cheese. Please do not lick the course.'], [20, 84, 'No wind. No atmosphere. Like the clubhouse on a Tuesday.']],
+    heckles: ['Let’s circle back to that shot.', 'I’ve put you down as “a character”.', 'I’ll be honest, that hurt the brand.', 'My door is always open. We ate the door.', 'We’ll action that dreckly.'], sandy: 'It’s in the jelly. It’s always in the jelly.', lost: 'It went down behind the filing cabinets with the last golfer. One extra stroke.' },
+  { name: 'Pier pressure', place: 'Newquay', setting: 'seaside', coast: true, par: 3, club: 'wedge', seed: 37, rise: [[-40, 6], [7, 6], [30, 0]], path: [[0, 0], [0, 100]], width: 16, green: [0, 101, 14, 12], cup: [-3, 1], tilt: [.02, -.015], sand: [[-19, 100, 5, 7]], pond: [[2, 55, 74, 19]],
+    landmarks: [['pier', 21, 57, 0], ['van', 19, 124], ['van', -21, 20], ['lighthouse', -26, 205]], herd: { ram: 1, float: 5, surf: 7 },
+    signs: [[-7, 9, 'Surfers: please form an orderly queue'], [15, 22, 'Lifeguard on duty. He can’t swim either.']],
+    repair: 'Club repaired with a stick of rock and some gum. The gum is second-hand.', oops: 'Oh, bother', lunch: 'A seagull wanted the ball. The goat won. The seagull got a pasty.',
+    heckles: ['Bracing, isn’t it?', 'That’s gone further than the donkeys do.', 'You’ll be wanting a sit down and a scone.', 'Emmets, honestly.'], wet: 'A surfer fetched it, under protest. One extra stroke.' },
+  { name: 'The farce awakens', place: 'Goonhilly, then straight up', setting: 'moon', par: 4, club: 'putter', seed: 41, craters: true, path: [[0, 0], [-10, 62], [6, 118], [0, 158]], width: 15, green: [0, 160, 13, 13], cup: [3, -3], tilt: [-.02, .025],
+    sand: [[-20, 60, 5, 5], [2, 74, 5, 4.5], [-14, 92, 5.5, 5], [14, 104, 6, 5], [-3, 122, 4.5, 4.5], [19, 132, 5, 6], [-15, 146, 6, 5], [16, 156, 4.5, 6]], landmarks: [['rocket', -19, 122], ['dome', 27, 180]], traffic: [['saucer']], show: 'pasties', herd: { ram: 2 },
+    signs: [[7, 9, 'These ARE the goats you’re looking for'], [-15, 24, 'Cornish Space Programme. Powered by pasties.'], [20, 84, 'No wind. No atmosphere. Like the clubhouse on a Tuesday.']],
     repair: 'Long ago, on a fairway far, far away, someone fixed your club. Badly.', oops: 'I’ve got a baa-d feeling about this', lunch: 'That’s no ball. That’s a snack.',
-    heckles: ['Use the fore!', 'I find your lack of distance disturbing.', 'The farce is strong with this one.', 'Do, or do not. On balance, do not.'], sandy: 'You’re in a crater. The dark side of the Brie.', lost: 'Lost in space. In space, no one can hear you bleat. One extra stroke.' },
-  { name: 'Silly trots', setting: 'whitehall', par: 4, club: 'driver', seed: 53, path: [[0, 0], [10, 82], [-8, 160]], width: 16, green: [-9, 163, 13, 12], cup: [-2, 3], tilt: [.03, .01], wind: [-1.2, .4], sand: [[8, 156, 5, 6]], zebra: [48, 100],
-    landmarks: [['ministry', -20, 200, .05], ['clocktower', 14, 192, .1], ['ministry', 46, 112, -1.57]], vehicle: 'bus', herd: { graze: 20, gallery: 34, ram: 0, cross: [44, 52, 96, 104, 100] },
-    signs: [[-7, 9, 'Ministry of Silly Trots. Sensible trots by appointment.'], [22, 42, 'Queue here for the other queue'], [-13, 70, 'This sign was approved by the Department of Signs']],
+    heckles: ['Use the fore!', 'I find your lack of distance disturbing.', 'The farce is strong with this one.', 'Do, or do not. On balance, do not.'], sandy: 'You’re in a crater. The dark side of the Yarg.', lost: 'Lost in space. In space, no one can hear you bleat. One extra stroke.' },
+  { name: 'Silly trots', place: 'Truro', setting: 'whitehall', par: 4, club: 'driver', seed: 53, path: [[0, 0], [10, 82], [-8, 160]], width: 16, green: [-9, 163, 13, 12], cup: [-2, 3], tilt: [.03, .01], wind: [-1.2, .4], sand: [[8, 156, 5, 6]], zebra: [48, 100],
+    landmarks: [['ministry', -20, 200, .05], ['clocktower', 14, 192, .1], ['ministry', 46, 112, -1.57]], traffic: [['bus']], herd: { ram: 2, cross: [44, 52, 96, 104, 100] },
+    signs: [[-7, 9, 'Ministry of Silly Trots, Truro branch. Sensible trots by appointment.'], [22, 42, 'Queue here for the other queue'], [-13, 70, 'Sponsored by the British Goat Society monthly journal. They still don’t know.']],
     repair: 'Club repaired by committee. It took eleven goats and a biscuit.', oops: 'Please report breakages in triplicate', lunch: 'The ball has been nationalised.',
-    heckles: ['That swing wasn’t nearly silly enough.', 'Your application for a better shot has been declined.', 'Mind the goats. The goats won’t mind you.'], lost: 'It’s in the Department of Lost Things. They’ve lost it. One extra stroke.' },
-  { name: 'Knights who say baa', setting: 'castle', par: 3, club: 'wedge', seed: 67, path: [[0, 0], [0, 86]], width: 13, green: [0, 86, 14, 13], cup: [3, 2], tilt: [0, .02], moat: [[0, 86, 38, 18.5]], wind: [.9, -.4],
-    landmarks: [['castle', 0, 142, 0], ['turrets', -46, 78], ['turrets', 46, 84]], herd: { graze: 44, gallery: 34, ram: 0, float: 9, island: 3 },
-    signs: [[-7, 9, 'Taunting hours: 9 to 5. Bank holidays by request.'], [10, 26, 'Bring out your divots!'], [-14, 34, 'No golfers beyond this point without a shrubbery']],
+    heckles: ['That swing wasn’t nearly silly enough.', 'Your application for a better shot has been declined.', 'Mind the goats. The goats won’t mind you.', 'There’s a tailback to Exeter because of that.'], lost: 'It’s in the Department of Lost Things. They’ve lost it. One extra stroke.' },
+  { name: 'Knights who say baa', place: 'Tintagel', setting: 'castle', coast: true, par: 3, club: 'wedge', seed: 67, path: [[0, 0], [0, 86]], width: 13, green: [0, 86, 14, 13], cup: [3, 2], tilt: [0, .02], moat: [[0, 86, 38, 18.5]], wind: [.9, -.4],
+    landmarks: [['castle', 0, 142, 0], ['turrets', -46, 78], ['turrets', 46, 84]], show: 'trebuchet', herd: { ram: 2, float: 12, island: 6 },
+    signs: [[-7, 9, 'Taunting hours: 9 to 5. Bank holidays by request.'], [10, 26, 'Danger: low-flying scones'], [-8, 40, 'No golfers beyond this point without a shrubbery']],
     repair: '’Tis but a snapped shaft. It’s had worse.', oops: 'Merely a flesh wound', lunch: 'The ball was accused of witchcraft. It floated. We ate it.',
     heckles: ['Your mother was a lawnmower, and your father smelt of silage!', 'Be off, or we shall bleat at you a second time!', 'We bleat in your general direction!', 'I’m not dead. I’m just watching you play.'], wet: 'The moat has claimed it. We laughed for some time. One extra stroke.' },
-  { name: 'Last orders', setting: 'pub', par: 4, club: 'iron', seed: 71, path: [[0, 0], [0, 62], [-22, 116], [-22, 166]], width: 12, green: [-22, 168, 12, 12], cup: [-2, 2], tilt: [.02, .02], sand: [[-6, 160, 5, 6], [12, 74, 5, 5]],
-    landmarks: [['pub', 19, 98, -.35], ['cottage', -48, 190]], herd: { graze: 35, gallery: 39, ram: 9 },
-    signs: [[-7, 9, 'The Ram’s Head. No coaches, no caddies, no crying.'], [-14, 56, 'Headbutts half price until seven'], [2, 112, 'Darts players: please stop aiming at the golfer']],
+  { name: 'Last orders', place: 'Bodmin Moor', setting: 'pub', par: 4, club: 'iron', seed: 71, path: [[0, 0], [0, 62], [-22, 116], [-22, 166]], width: 12, green: [-22, 168, 12, 12], cup: [-2, 2], tilt: [.02, .02], sand: [[-6, 160, 5, 6], [12, 74, 5, 5]],
+    landmarks: [['pub', 19, 98, -.35], ['cottage', -48, 190], ['enginehouse', -8, 206]], herd: { ram: 10 },
+    signs: [[-7, 9, 'The Ram’s Head. No coaches, no caddies, no crying.'], [-14, 56, 'Beast of Bodmin sighted. It was a goat. It’s always a goat.'], [2, 112, 'Shirts must be worn while scything']],
     repair: 'Club repaired with gaffer tape and four pints. Mostly the pints.', oops: 'Leave it, it’s not worth it', lunch: 'The ball came with chips. It’s gone now. So are the chips.',
     heckles: ['Leave it, Gary, he’s not worth it.', 'You want to take that outside? We are outside.', 'Same again? Please, no.', 'He’s had one too many. Strokes.'], lost: 'It’s in the beer garden. It’s made friends. One extra stroke.' },
-  { name: 'The wrong kind of snow', setting: 'railway', par: 4, club: 'driver', seed: 83, rise: [[-40, 24], [9, 24], [34, 5], [70, 0]], path: [[0, 0], [0, 134], [18, 186]], width: 17, green: [19, 188, 13, 13], cup: [2, -3], tilt: [-.02, .02], wind: [-1.4, 0],
-    river: [[-90, 92], [-20, 86], [24, 94], [95, 84]], riverWidth: 8, sand: [[2, 184, 5, 7]], landmarks: [['viaduct', 14, 226, 0], ['platform', -33, 128, 1.57]], herd: { graze: 50, gallery: 36, ram: 2, float: 3 },
-    signs: [[-7, 5, 'Two flakes fell. All trains cancelled.'], [-20, 112, 'Replacement goat service']],
+  { name: 'The wrong kind of snow', place: 'Par. The actual village of Par.', setting: 'railway', par: 4, club: 'driver', seed: 83, rise: [[-40, 24], [9, 24], [34, 5], [70, 0]], path: [[0, 0], [0, 134], [18, 186]], width: 17, green: [19, 188, 13, 13], cup: [2, -3], tilt: [-.02, .02], wind: [-1.4, 0],
+    river: [[-90, 92], [-20, 86], [24, 94], [95, 84]], riverWidth: 8, sand: [[2, 184, 5, 7]], landmarks: [['viaduct', 14, 226, 0], ['platform', -33, 128, 1.57]], herd: { ram: 5, float: 4 },
+    signs: [[-7, 5, 'Welcome to Par. You won’t make it.'], [-20, 112, 'Replacement goat service']],
     repair: 'Your club is delayed due to a goat on the line.', oops: 'We apologise for the inconvenience', lunch: 'The ball is running forty minutes late, inside a goat.',
-    heckles: ['That shot will be replaced by a bus.', 'Mind the gap between you and the hole.', 'We’re sorry to announce that swing.', 'See it. Say it. Eat it.'], lost: 'It boarded the 14:12 to Crewe. One extra stroke.', wet: 'It’s in the river. The river is on time, for once. One extra stroke.' },
-  { name: 'Goathenge', setting: 'henge', par: 5, club: 'gold', seed: 97, path: [[0, 0], [0, 108], [0, 172], [18, 232]], width: 17, green: [20, 236, 14, 13], cup: [2, 2], tilt: [.02, .02], sand: [[-14, 88, 5, 6], [4, 238, 5, 7], [16, 146, 5, 5]], pond: [[-30, 190, 17, 20]],
-    giant: [0, 116], landmarks: [...Array.from({ length: 16 }, (_, i) => i / 16 * Math.PI * 2).filter(a => Math.abs(Math.sin(a)) > .5).map(a => ['trilithon', Math.sin(a) * 27, 116 + Math.cos(a) * 27, a]), ['cottage', 44, 262]], herd: { graze: 48, gallery: 59, ram: 3, float: 2 },
-    signs: [[7, 9, 'Stop! What is your name? What is your quest? What is your handicap?'], [-14, 74, 'Goathenge. Built 2500 BC. Planning permission still pending.']],
+    heckles: ['Two flakes fell. All trains cancelled.', 'That shot will be replaced by a bus.', 'Mind the gap between you and the hole.', 'See it. Say it. Eat it.'], lost: 'It boarded the 14:12 to Penzance. One extra stroke.', wet: 'It’s in the river. The river is on time, for once. One extra stroke.' },
+  { name: 'Goathenge', place: 'Land’s End', setting: 'henge', coast: true, par: 5, club: 'gold', seed: 97, rise: [[-40, 9], [8, 9], [54, 0]], path: [[0, 0], [0, 108], [0, 172], [18, 232]], width: 17, green: [20, 236, 14, 13], cup: [2, 2], tilt: [.02, .02], sand: [[-14, 88, 5, 6], [4, 238, 5, 7], [16, 146, 5, 5]], pond: [[-30, 190, 17, 20]],
+    giant: [0, 116], landmarks: [...Array.from({ length: 16 }, (_, i) => i / 16 * Math.PI * 2).filter(a => Math.abs(Math.sin(a)) > .5).map(a => ['trilithon', Math.sin(a) * 27, 116 + Math.cos(a) * 27, a]), ['enginehouse', 46, 258], ['lighthouse', -6, 350]], herd: { ram: 6, float: 4 },
+    signs: [[7, 9, 'Stop! What is your name? What is your quest? What is your handicap?'], [-14, 74, 'Goathenge. Built 2500 BC. Planning permission still pending.'], [-3, 206, 'Land’s End. Golf’s end. Sorry about all that.']],
     repair: 'The Golden Goat club. It has never broken. Nobody has ever swung it.', oops: 'It has ceased to be a club', lunch: 'That ball isn’t resting. That is an ex-ball.',
-    heckles: ['What is the airspeed of an unladen goat?', 'Nobody expected that shot. Nobody.', 'It’s only a model goat.', 'You must answer me these questions three. One: what was that?'], lost: 'It’s gone to meet its maker. One extra stroke.', wet: 'A goat in the pond handed it back. That’s no basis for a system of golf. One extra stroke.' },
+    heckles: ['What is the airspeed of an unladen goat?', 'Nobody expected that shot. Nobody.', 'It’s only a model goat.', 'You must answer me these questions three. One: what was that?'], lost: 'It’s gone to meet its maker. One extra stroke.', wet: 'A goat in the water handed it back. That’s no basis for a system of golf. One extra stroke.' },
 ];
+const crowdAt = i => 64 + i * 17;                           // ordinary goats on hole i, before the specialists
+
+/* ───────────── points: tidy golf pays, and so do goats ─────────────
+   Each further goat hit by the same swing is worth one more multiple, up to five. */
+const POINTS = {
+  golf: { '-2': 200, '-1': 150, 0: 100, 1: 60, 2: 30 }, worse: 10, ace: 300, chain: 5,
+  goat: { graze: 10, gallery: 10, cross: 20, ram: 25, float: 25, surfer: 30, perch: 40, driver: 40, giant: 50, golden: 100 },
+};
+const golfPoints = (strokes, par) => strokes === 1 ? POINTS.ace : POINTS.golf[Math.max(strokes - par, -2)] || POINTS.worse;
 
 /* ───────────── house jokes, used on any hole ───────────── */
 const JOKES = {
-  wet: 'The lifeguard fetched it. That’s one extra stroke.', lost: 'Out of bounds. A mountain goat brought it back. One extra stroke.', lip: 'Lipped out. Ooh, that’s cruel. Good, but cruel.', giant: 'He felt that. He’s writing a letter.', mercy: 'Ten strokes. The caddie will take it from here. Let’s not make a scene.',
-  bonk: ['Baa!', 'Bonk!', 'Oi!', 'I say!', 'Rude!', 'Do you mind?', 'Steady on!'],
-  score: { '-4': 'Condor? Goat.', '-3': 'Albaatross!', '-2': 'Beagle!', '-1': 'Baa-rdie!', 0: 'Par. Lovely.', 1: 'Goatgey', 2: 'Double goatgey', 3: 'Oh dear' }, worse: 'Right. Well.', ace: ['Goat in one!', 'With the wrong end of a club'],
+  wet: 'The lifeguard fetched it. That’s one extra stroke.', lost: 'Out of bounds. A goat brought it back, dreckly. One extra stroke.', lip: 'Lipped out. Ooh, that’s cruel. Good, but cruel.', giant: 'He felt that. He’s writing a letter.', mercy: 'Ten strokes. The caddie will take it from here. Let’s not make a scene.',
+  bonk: ['Baa!', 'Bonk!', 'Oi!', 'I say!', 'Rude!', 'Do you mind?', 'Steady on!', 'Proper job!'], chain: ['', '', 'Double goat!', 'Goat trick!', 'Goats galore!', 'Herd immunity!'],
+  score: { '-4': 'Condor? Goat.', '-3': 'Albaatross!', '-2': 'Beagle!', '-1': 'Baa-rdie!', 0: 'Par. Lovely.', 1: 'Goatgey', 2: 'Double goatgey', 3: 'Oh dear' }, worse: 'Right. Well.', ace: 'Goat in one!',
   /* the Regional Goat Manager, to camera */
   good: ['People ask if I taught him that. I say no comment. Then I say yes.', 'I don’t use the word “inspirational”. Other people do. I’ve asked them to.', 'He’s a natural. I’m also a natural. There’s two of us, basically.', 'I cried. Not at the golf. But at the same time as the golf.'],
   ok: ['Solid. Not me-in-my-prime solid. But solid.', 'Is it good? No. Is it bad? Also no. That’s what we call a Tuesday.', 'He’s what I’d call a safe pair of hands. Holding half a club.', 'I’ve seen worse. I’ve been worse. I’ve been promoted for worse.'],
   bad: ['There’s no such thing as a bad golfer. Sit down. There is. It’s him.', 'I’m not angry. I’m a goat. This is just what my face does.', 'We’ve had to let some of the turf go. Hardest part of the job.', 'I told him: there’s no “I” in “team”. But there is in “golfing”. He’s off sick now.'],
-  best: 'Your best round yet. ', rank: [[-5, 'The chosen goat'], [0, 'Honorary goat'], [6, 'Assistant to the regional goat'], [14, 'A very naughty golfer'], [1e9, 'An ex-golfer']],
+  sponsor: ['Sponsored by the British Goat Society monthly journal, which comes out eleven times a year.', 'Sponsored by the British Goat Society monthly journal. This month: hay, reviewed.', 'Sponsored by the British Goat Society monthly journal. Our lawyers are goats.', 'Sponsored by the British Goat Society monthly journal. They haven’t been told.'],
+  best: 'Your best round yet. ', rank: [[2000, 'TopGoat'], [1600, 'Honorary goat'], [1200, 'Assistant to the regional goat'], [800, 'A very naughty golfer'], [0, 'An ex-golfer']],
   tagline: 'Nine holes. Run by goats. Sorry.', arm: 'Grip your phone tight and lock screen rotation. Mind people, lamps and goats.', noArm: 'This page can’t feel your phone move here. Thumb swings it is. Very dignified.',
 };
 
@@ -385,32 +418,35 @@ function survey(hole) {
     for (let i = 1; i < r.length; i++) if (-z <= r[i][0]) return lerp(r[i - 1][1], r[i][1], smooth(r[i - 1][0], r[i][0], -z));
     return r[r.length - 1][1];
   };
+  /* on the coast the land runs out a little way past the last building */
+  const last = Math.min(green.z, ...path.map(p => p.z), ...(hole.landmarks || []).filter(([k]) => !LANDMARKS[k].base).map(l => -l[2])), shore = hole.coast ? last - 24 : -1e9, cliff = (x, z) => smooth(shore + 3, shore - 13, z + (noise(x * .035 + hole.seed, 3) - .5) * 26);
   const greenLevel = rise(green.z) + 1.1, teeLevel = rise(0) + .7;
   const ground = (x, z) => {
     const p = edge.path(x, z), wet = edge.water(x, z);
     let h = rise(z) + (.15 + noise(x * .032 + hole.seed, z * .032)) * 2.1 + noise(x * .09, z * .09 + hole.seed) * .45;
-    h += smooth(26, 88, p) * (15 + 16 * noise(x * .021, z * .021 + 5));
+    h += smooth(26, 88, p) * (15 + 16 * noise(x * .021, z * .021 + 5)) * (hole.coast ? smooth(green.z - 14, green.z + 42, z + Math.abs(x - green.x) * .5) : 1);              // headlands lie low so you can see the sea
     h = lerp(h, teeLevel, smooth(9, 0, edge.tee(x, z)));
     h = lerp(h, greenLevel + (x - green.x) * hole.tilt[0] - (z - green.z) * hole.tilt[1], smooth(8, 0, edge.green(x, z)));
-    h -= 1.05 * smooth(.4, -2.6, edge.sand(x, z));
+    const pit = smooth(.4, -2.6, edge.sand(x, z)); if (pit) h = Math.max(h - 1.05 * pit, Math.min(h, -.3));
     return lerp(h, WATERLINE - 2.6, smooth(4, -3, wet));
   };
 
   const pads = (hole.landmarks || []).filter(([k]) => !LANDMARKS[k].base && !LANDMARKS[k].sink).map(([k, x, d]) => ({ x, z: -d, y: ground(x, -d), r: LANDMARKS[k].clear }));
   const terrain = (x, z) => pads.reduce((h, p) => lerp(h, p.y, smooth(p.r + 4, p.r * .55, Math.hypot(x - p.x, z - p.z)) * smooth(-1, 5, edge.path(x, z) - hole.width)), ground(x, z));     // level the ground under buildings
+  const relief = hole.coast ? (x, z) => lerp(terrain(x, z), WATERLINE - 6, cliff(x, z)) : terrain;
 
   const xs = [...path.map(p => p.x), green.x], far = Math.min(...path.map(p => p.z), green.z);
-  const box = { x: Math.min(...xs) - 78, z: far - 70, cell: 2.5 };
+  const box = { x: Math.min(...xs) - 78, z: Math.min(far - 70, hole.coast ? shore - 34 : 0), cell: 2.5 };
   box.nx = Math.ceil((Math.max(...xs) + 78 - box.x) / box.cell); box.nz = Math.ceil((46 - box.z) / box.cell);
   const W = box.nx + 1, grid = new Float32Array(W * (box.nz + 1));
-  for (let j = 0; j <= box.nz; j++) for (let i = 0; i <= box.nx; i++) grid[j * W + i] = terrain(box.x + i * box.cell, box.z + j * box.cell);
+  for (let j = 0; j <= box.nz; j++) for (let i = 0; i <= box.nx; i++) grid[j * W + i] = relief(box.x + i * box.cell, box.z + j * box.cell);
   const height = (x, z) => {
     const u = clamp((x - box.x) / box.cell, 0, box.nx - .001), v = clamp((z - box.z) / box.cell, 0, box.nz - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * W + i;
     return (grid[k] * (1 - a) + grid[k + 1] * a) * (1 - b) + (grid[k + W] * (1 - a) + grid[k + W + 1] * a) * b;
   };
   const slope = (x, z, out) => { const e = .6; return out.set((height(x + e, z) - height(x - e, z)) / (2 * e), 0, (height(x, z + e) - height(x, z - e)) / (2 * e)); };
-  const wetHole = pond.length || moat.length || river.length;
-  const surface = (x, z) => wetHole && height(x, z) < WATERLINE && edge.water(x, z) < 5 ? 'water' : edge.sand(x, z) < 0 ? 'sand' : edge.green(x, z) < 0 ? 'green' : edge.fairway(x, z) < 0 ? 'fairway' : 'rough';
+  const wetHole = pond.length || moat.length || river.length || hole.coast;
+  const surface = (x, z) => wetHole && height(x, z) < WATERLINE && (edge.water(x, z) < 5 || z < shore + 16) ? 'water' : edge.sand(x, z) < 0 ? 'sand' : edge.green(x, z) < 0 ? 'green' : edge.fairway(x, z) < 0 ? 'fairway' : 'rough';
   const open = (x, z, room = 2) => edge.water(x, z) > room + 1.5 && edge.sand(x, z) > room && edge.green(x, z) > room && edge.tee(x, z) > room + 2;
   cup.y = height(cup.x, cup.z);
 
@@ -431,7 +467,7 @@ function survey(hole) {
   for (const [cx, d, r] of hole.copse || []) for (let i = 0; i < 16; i++) { const a = rand() * TAU, q = Math.sqrt(rand()) * r; plant(cx + Math.cos(a) * q, -d + Math.sin(a) * q, .1); }
   for (let tries = 0; tries < 3000 && plants.length < setting.dense; tries++) {
     const x = lerp(box.x + 3, box.x + box.nx * box.cell - 3, rand()), z = lerp(box.z + 3, 42, rand()), p = edge.path(x, z);
-    if (p < hole.width + 6 || edge.water(x, z) < 5 || edge.green(x, z) < 9 || edge.sand(x, z) < 4 || rand() > smooth(12, 60, p) + (setting.near ?? .06) || built(x, z)) continue;
+    if (p < hole.width + 6 || edge.water(x, z) < 5 || z < shore + 14 || edge.green(x, z) < 9 || edge.sand(x, z) < 4 || rand() > smooth(12, 60, p) + (setting.near ?? .06) || built(x, z)) continue;
     if (Math.abs(x) < 9 && z > 3 && z < 30 || plants.some(t => Math.hypot(t.x - x, t.z - z) < 3.4)) continue;
     plant(x, z, smooth(30, 80, p) * .3);
   }
@@ -466,7 +502,7 @@ function step(b, dt, land, club, wind, tell) {
 
   if (toCup < CUP && p.y < cup.y + .5 && v.y < 3) {
     if (flat < 6) { b.mode = 'sunk'; tell('sunk'); return; }
-    if (b.mode === 'roll') { b.mode = 'air'; v.multiplyScalar(.55); v.y = 4; tell('lip'); }
+    if (b.mode === 'roll') { b.mode = 'air'; v.multiplyScalar(.55); v.y = 4 * Math.sqrt(gravity / EARTH); tell('lip'); }
   }
   if (b.mode === 'air') {
     v.x += wind.x * dt; v.z += wind.z * dt; v.y -= gravity * dt;
@@ -595,6 +631,7 @@ const goatParts = () => {
     druid: sculpt([[new THREE.SphereGeometry(1, 14, 10, 0, TAU, 0, 1.95), '#f6f1e2', [0, .54, .2], [.245, .27, .27], [-.62, 0, 0]], [ball(10, 6), '#e9e2cd', [0, .3, .1], [.24, .2, .25]]]),
     bag: sculpt([[tube(.15, .13, 10), '#2457a8', [.3, 1.1, -.12], [1, .9, 1], [.35, 0, .12]], [tube(.162, .162, 10), '#fff', [.26, 1.47, .02], [1, .08, 1], [.35, 0, .12]],
       ...[[0, 0], [.06, .05], [-.05, .04], [.02, -.06]].map(([a, b], i) => [box(), ['#d9dde0', '#c9372c', '#d9dde0', '#ffc934'][i], [.25 + a, 1.72 + i * .03, .09 + b], [.05, .1, .13], [.3, i, 0]]), ...[[0, 0], [.06, .05], [-.05, .04]].map(([a, b]) => [tube(.012, .012, 5), '#8b9399', [.25 + a, 1.58, .06 + b], [1, .3, 1], [.35, 0, .12]])]),
+    board: sculpt([[ball(18, 8), p => Math.abs(p.x) < .05 ? '#e23a2e' : p.z > .75 ? '#3f8fc0' : '#fffef2', [0, -.02, .05], [.42, .06, 1.75]], [new THREE.ConeGeometry(.14, .3, 4), '#3f8fc0', [0, -.12, -1.3], [.3, 1, 1], [Math.PI, 0, 0]]]),
     float: sculpt([[ring(.62, .17, TAU, 18), (p, i) => Math.floor((Math.atan2(p.y, p.x) / TAU + 1) * 8) % 2 ? '#ff6f61' : '#fffaf0', [0, .56, 0], 1, [Math.PI / 2, 0, 0]]]),
   };
 };
@@ -764,6 +801,8 @@ const SCENERY = {
   snowpine: { r: .34, h: 5, crown: [4.2, 2.1], wide: 1.9, size: [.85, 1.6], tint: ['#ffffff', '#d5e6ee'], geo: () => sculpt([[tube(.2, .34, 7), '#6e5140', [0, .8, 0], [1, 1.9, 1]], ...[[2.1, 2.7, 1.9], [1.7, 2.5, 3.4], [1.25, 2.3, 4.9], [.75, 1.9, 6.3]].map(([r, h, y], i) => [new THREE.ConeGeometry(1, 1, 9, 2), p => (p.y - y) / h > -.2 ? '#ffffff' : '#3f7f5c', [0, y, 0], [r, h, r], [0, i * .7, 0]])]) },
   leafy: { r: .34, h: 5, crown: [4.2, 2.1], wide: 2.3, perch: 6.15, size: [.85, 1.6], tint: ['#ffffff', '#ffe08a'], geo: () => sculpt([[tube(.17, .32, 7), '#86603f', [0, 1.3, 0], [1, 2.8, 1]], ...[[0, 4.3, 0, 1.9], [1.05, 3.6, .3, 1.35], [-1, 3.7, -.3, 1.4], [.1, 3.5, 1, 1.3], [0, 3.6, -1.05, 1.25], [.3, 5.5, -.2, 1.25]].map(([x, y, z, r], i) => [i ? ball(7, 5) : ball(9, 7), p => new Color('#4a9a3e').lerp(new Color('#9ad05a'), clamp((p.y - 2.5) / 4)), [x, y, z], [r, r * .92, r]])]) },
   hedge: { r: 1.1, h: 1.7, wide: 1.3, perch: 1.6, size: [.9, 1.5], tint: ['#ffffff', '#d8efb0'], geo: () => sculpt([-1, 0, 1].map(i => [ball(8, 6), p => p.y > 1.1 ? '#79b84c' : '#4c8f3c', [i * .9, .8, i * .1], [.95, .95, .85]])) },
+  gorse: { r: .8, h: 1.1, wide: 1.1, size: [.8, 1.6], tint: ['#ffffff', '#eef0c0'], geo: () => sculpt([[-.6, .5, .1, .75], [.6, .45, -.1, .7], [0, .65, 0, .8], [.1, .4, .7, .6]].map(([x, y, z, r], i) => [ball(7, 6), p => noise(p.x * 6 + i * 9, p.y * 6 + p.z * 7) > .47 && p.y > .35 ? '#ffd21f' : '#5f8f3a', [x, y, z], [r, r * .8, r]])) },
+  palm: { r: .26, h: 4, crown: [4.7, 1.3], wide: 1.4, size: [.85, 1.25], tint: ['#ffffff', '#e4f0b8'], geo: () => sculpt([[limb(4.5, .24, .15, 7), '#9a8262'], ...turnAbout(22, (a, i) => { const g = new THREE.ConeGeometry(.11, 1.9, 3); g.translate(0, .95, 0); g.applyMatrix4(new Matrix4().makeRotationX(.5 + (i % 5) * .36)); g.applyMatrix4(new Matrix4().makeRotationY(a * 3)); return [g, i % 2 ? '#5f9f4a' : '#86b95a', [0, 4.5, 0]]; })]) },
   deadtree: { r: .3, h: 6, wide: .8, size: [.8, 1.4], tint: ['#ffffff', '#c9c0b4'], geo: () => sculpt([[limb(3.4, .34, .2, 7), '#5e4d3e'], ...[[0, 3.2, .5, 2.4], [2.1, 2.7, -.75, 2], [4, 3, .8, 1.8], [1, 2, .9, 1.4], [5, 2.3, -.9, 1.3]].map(([turn, y, lean, len]) => { const g = limb(len, .13, .03, 5); g.applyMatrix4(new Matrix4().makeRotationZ(lean)); g.applyMatrix4(new Matrix4().makeRotationY(turn)); return [g, '#6b5a4a', [0, y, 0]]; })]) },
   cabinet: { r: .95, h: 4.3, wide: 1.1, perch: 4.35, size: [.8, 1.5], tint: ['#ffffff', '#d7e0d0', '#e8d9bf'], geo: () => sculpt([[box(), '#8f9aa1', [0, 2.1, 0], [1.5, 4.2, 1.7]], ...each([.6, 1.6, 2.6, 3.6], y => [[box(), '#b3bcc2', [0, y, .87], [1.32, .9, .06]], [box(), '#454d52', [0, y + .12, .93], [.46, .09, .1]], [box(), '#fffef8', [0, y + .3, .91], [.36, .16, .03]]]), [box(), '#fffef8', [.2, 4.3, .1], [.8, .22, 1], [0, .2, 0]]]) },
   desk: { r: 1.15, h: 2.5, wide: 1.6, perch: 1.6, size: [.95, 1.35], tint: ['#ffffff', '#f0e6d2'], geo: () => sculpt([[box(), '#dcc598', [0, 1.5, 0], [3, .14, 1.5]], ...[-1.35, 1.35].map(x => [box(), '#6a747a', [x, .75, 0], [.12, 1.5, 1.4]]), [box(), '#b9c0c4', [1, .85, .05], [.7, 1.2, 1.2]], [box(), '#d8d2bf', [-.3, 2.1, -.15], [1, .85, .85]], [box(), '#d8d2bf', [-.3, 1.62, -.1], [.5, .16, .5]], [box(), '#c9c3b0', [-.3, 1.6, .5], [.95, .05, .3]], [tube(.09, .09, 8), '#e23a2e', [.6, 1.68, .35], [1, .22, 1]], [box(), '#fffef8', [1, 1.68, -.2], [.6, .22, .8], [0, .15, 0]], [box(), '#35557f', [0, .95, 1.35], [.9, .14, .8]], [box(), '#35557f', [0, 1.5, 1.75], [.85, .9, .12], [.12, 0, 0]], [tube(.05, .05, 6), '#2a2f33', [0, .5, 1.35], [1, .8, 1]]]), glow: () => sculpt([[box(), '#9ff0cf', [-.3, 2.1, .29], [.78, .62, .02]]]) },
@@ -789,6 +828,8 @@ const gable = (w, y, d, rise, colour) => [-1, 1].map(s => [box(), colour, [0, y 
 const arch = (x, y, r, z, colour = '#2f3630') => [[tube(r, r, 14), colour, [x, y, z], [1, .1, 1], [Math.PI / 2, 0, 0]], [box(), colour, [x, y / 2, z], [r * 2, y, .1]]];
 const LANDMARKS = {
   cottage: { clear: 12, shade: [8, 5], posts: [[-2.5, 0, 3.4, 6], [2.5, 0, 3.4, 6]], perches: [[-2.6, 6.75, 0], [1.4, 6.75, 0]], geo: () => sculpt([[box(), '#fbf6e6', [0, 1.9, 0], [9, 3.8, 6]], ...gable(10.4, 3.7, 7.4, 3, '#d1ab62'), [box(), '#fbf6e6', [0, 4.5, 0], [8.9, 1.9, 3.4]], [box(), '#a5553f', [3.2, 6.6, 0], [1, 2.4, 1]], [box(), '#2f6b4f', [0, 1.2, 3.03], [1.3, 2.4, .1]], ...[-4.4, -1.5, 1.5, 4.4].map(x => [box(), '#4a3526', [x, 1.9, 3.03], [.18, 3.8, .08]]), [box(), '#4a3526', [0, 3.6, 3.03], [9, .2, .1]], ...[-3, 3].flatMap(x => [[box(), '#fffef8', [x, 2.1, 3.04], [1.7, 1.4, .08]], [box(), '#8fc6dc', [x, 2.1, 3.09], [1.4, 1.1, .05]], ...[-.6, -.2, .2, .6].map(d => [ball(6, 5), '#ff7d8f', [x + d, 1.3, 3.2], .19])])]) },
+  enginehouse: { clear: 9, shade: [12, 4], posts: [[0, 0, 3.6, 11], [3.6, -2.6, 1.3, 17]], perches: [[-1.6, 10.3, 1.4], [1.5, 10.3, -1.4]], geo: () => sculpt([[box(), p => p.y > 9 ? '#b3a48d' : '#a3957f', [0, 5, 0], [5.4, 10.4, 7]], ...[[-2.3, 3.2], [2.3, 3.2], [-2.3, -3.2], [2.3, -3.2]].map(([x, z]) => [box(), '#c2b59e', [x, 5, z], [1, 10.6, .9]]), cone4('#a3957f', [0, 11.3, 3.1], 5.2, 2.6, .9), cone4('#a3957f', [0, 11.3, -3.1], 5.2, 2.6, .9), [tube(1, 1.35, 12), '#a3957f', [3.6, 5.5, -2.6], [1, 11.4, 1]], [tube(.85, 1, 12), '#a4543c', [3.6, 13.8, -2.6], [1, 5.4, 1]], [tube(1, 1, 12), '#8f4632', [3.6, 16.4, -2.6], [1, .5, 1]], ...arch(0, 1.9, .8, 3.53), [tube(.9, .9, 14), '#2f3630', [0, 7.4, 3.53], [1, .1, 1], [Math.PI / 2, 0, 0]], [box(), '#2f3630', [0, 6.6, 3.53], [1.8, 1.6, .1]], ...[-1.6, 1.6].map(z => [box(), '#2f3630', [-2.73, 6.6, z], [.08, 2.2, 1.1]]), ...[[-1.7, 4.6], [1.6, 8.4], [-1.2, 9]].map(([x, y]) => [ball(6, 4), '#6f8f4a', [x, y, 3.5], [.7, .5, .12]])]) },
+  lighthouse: { clear: 0, base: 'water', shade: [0, 0], posts: [], perches: [[0, 3.2, 3.6]], geo: () => sculpt([[ball(10, 7), '#7c776b', [0, 0, 0], [7, 3.4, 6]], [ball(8, 6), '#8b8577', [4, .4, 2], [3.4, 2, 3]], ...Array.from({ length: 6 }, (_, i) => [tube(1.95 - i * .17, 2.12 - i * .17, 14), i % 2 ? '#e23a2e' : '#fffef8', [0, 4.4 + i * 3, 0], [1, 3, 1]]), [tube(1.9, 1.5, 14), '#23282b', [0, 21.1, 0], [1, .4, 1]], [new THREE.ConeGeometry(1.4, 1.5, 12), '#23282b', [0, 24, 0]]]), glow: () => sculpt([[tube(1, 1, 12), '#fff3b0', [0, 22.3, 0], [1, 1.9, 1]]]) },
   church: { clear: 15, shade: [16, 5], posts: [[0, 0, 4, 9], [0, 7, 3.4, 20]], perches: [[-1.5, 11.3, 8.6], [1.4, 11.3, 8.6], [0, 8, -3]], geo: () => sculpt([[box(), '#c9c2ae', [0, 2.6, -1], [7, 5.2, 13]], ...[-1, 1].map(s => [box(), SLATE, [s * 1.95, 6.45, -1], [5, .3, 13.6], [0, 0, -s * .68]]), [box(), '#c9c2ae', [0, 5.8, -1], [3.6, 2.4, 12.9]], [box(), '#d6cfbb', [0, 5.6, 7], [5, 11.2, 5]], ...[-2.2, 0, 2.2].flatMap(x => [[box(), '#d6cfbb', [x, 11.5, 9.3], [.8, .8, .4]], [box(), '#d6cfbb', [x, 11.5, 4.7], [.8, .8, .4]]]), cone4(SLATE, [0, 14.2, 7], 4, 6.5, 4), [ball(6, 5), '#ffc934', [0, 17.5, 7], .25], ...arch(0, 2, .9, 9.53, '#5a3a24'), ...[-1, 1].flatMap(s => [-5, -2, 1].map(z => [box(), '#7fb3c9', [s * 3.52, 3, z], [.08, 2, .9]]))]), glow: () => sculpt([[tube(1.1, 1.1, 18), '#fffef2', [0, 8.2, 9.52], [1, .08, 1], [Math.PI / 2, 0, 0]], [box(), '#23282b', [0, 8.5, 9.6], [.1, .75, .04]], [box(), '#23282b', [.26, 8.2, 9.6], [.6, .1, .04]]]) },
   marquee: { clear: 10, shade: [6, 5], posts: [[0, 0, 4.9, 5]], perches: [], geo: () => sculpt([[tube(4.8, 5, 14), (p, i) => i % 2 ? '#fffef8' : '#f3ead6', [0, 1.4, 0], [1, 2.8, 1]], [new THREE.ConeGeometry(5.6, 3.2, 14, 1, true), (p, i) => i % 15 % 2 ? '#e23a2e' : '#fffef8', [0, 4.3, 0]], [tube(.06, .06, 6), '#a37b4e', [0, 6.3, 0], [1, 1.4, 1]], [box(), '#ffc934', [.5, 6.7, 0], [1, .5, .05]], ...arch(0, 1.7, .8, 4.98, '#6b8f5a'), ...turnAbout(28, (a, i) => [new THREE.ConeGeometry(.17, .42, 3), ['#e23a2e', '#ffc934', '#3f8fc0', '#7cc24a'][i % 4], [Math.sin(a) * 5.45, 2.55, Math.cos(a) * 5.45], 1, [Math.PI, a, 0]])]) },
   meeting: { clear: 11, shade: [5, 4], posts: [[-2.6, 0, 3.2, 5], [2.6, 0, 3.2, 5]], perches: [[-2, 5.2, 0], [2.4, 5.2, .6]], geo: () => sculpt([[box(), '#dfe3e2', [0, 5, 0], [11, .3, 7]], [box(), '#dfe3e2', [0, 2.4, -3.3], [11, 4.8, .3]], ...[-5.4, -1.8, 1.8, 5.4].map(x => [box(), '#7e898f', [x, 2.4, 3.4], [.18, 4.8, .18]]), ...[-5.4, 5.4].map(x => [box(), '#bcd8de', [x, 2.4, 0], [.1, 4.6, 6.6]]), [tube(1, 1, 18), '#b98a55', [0, 1.5, 0], [3.2, .14, 1.5]], [tube(.3, .5, 8), '#6a747a', [0, .75, 0], [1, 1.5, 1]], ...turnAbout(7, a => [box(), '#35557f', [Math.sin(a) * 3.9, 1.3, Math.cos(a) * 2.2], [.7, 1.3, .18], [0, a, 0]]), [box(), '#fffef8', [0, 3, -3.1], [5, 2.6, .06]], ...[[-1.7, 1.6, '#7cc24a'], [-.8, 1.2, '#ffc934'], [.1, .7, '#ff9a3d'], [1, .3, '#e23a2e']].map(([x, h, c]) => [box(), c, [x, 2 + h / 2, -3.05], [.6, h, .05]]), [box(), '#23282b', [.4, 3.5, -3.03], [3.8, .06, .04], [0, 0, -.38]]]), glow: () => sculpt([[box(), '#fffef2', [0, 4.8, 0], [6, .06, 1.2]]]) },
@@ -812,8 +853,44 @@ const wheels = (x, z, r = .32) => each([-x, x], a => [-z, z].map(b => [tube(r, r
 const VEHICLES = {
   buggy: { r: 1.3, top: 2.5, speed: 7, seats: [[0, .72, -.42]], geo: () => sculpt([[box(), '#fffaf0', [0, .62, 0], [1.3, .4, 2.4]], [box(), '#e23a2e', [0, .8, .9], [1.3, .5, .6]], [box(), '#f0dfc0', [0, .95, -.35], [1.1, .2, .6]], [box(), '#f0dfc0', [0, 1.35, -.68], [1.1, .7, .16]], [box(), '#fffaf0', [0, 2.4, -.1], [1.5, .1, 2.1]], ...each([-.65, .65], x => [.8, -1].map(z => [tube(.03, .03, 6), '#5a6166', [x, 1.6, z], [1, 1.6, 1]])), ...wheels(.62, .75)]) },
   trolley: { r: 1.1, top: 2, speed: 5, seats: [[0, 1.25, -.3]], geo: () => sculpt([[box(), '#c3cbd0', [0, 1.15, 0], [1.5, .1, 2.3]], [box(), '#c3cbd0', [0, .45, 0], [1.5, .1, 2.3]], ...each([-.7, .7], x => [-1.1, 1.1].map(z => [tube(.04, .04, 6), '#7e898f', [x, .9, z], [1, 1.6, 1]])), [tube(.28, .34, 12), '#cfd6da', [.2, 1.6, .75], [1, .8, 1]], ...[-.5, -.2].map((x, i) => [tube(.12, .09, 8), i ? '#e23a2e' : '#fffef8', [x, 1.32, .8], [1, .22, 1]]), [box(), '#fffef8', [0, .7, 0], [1.1, .4, 1.6]], ...wheels(.62, .9, .2)]) },
+  chair: { r: .8, top: 1.6, speed: 11, spin: 1.9, seats: [[0, .72, 0]], geo: () => sculpt([[box(), '#35557f', [0, .82, 0], [1, .18, 1]], [box(), '#35557f', [0, 1.55, -.52], [.95, 1.1, .14]], [tube(.06, .06, 6), '#2a2f33', [0, .5, 0], [1, .6, 1]], ...turnAbout(5, a => [box(), '#2a2f33', [Math.sin(a) * .32, .2, Math.cos(a) * .32], [.1, .08, .66], [0, a, 0]]), ...turnAbout(5, a => [ball(6, 5), '#15181a', [Math.sin(a) * .6, .1, Math.cos(a) * .6], .1])]) },
   saucer: { r: 2.3, top: 2.4, speed: 9, hover: 1.5, seats: [[0, .55, 0]], geo: () => sculpt([[ball(20, 8), '#c9d3da', [0, .45, 0], [2.6, .45, 2.6]], [ball(20, 8), '#9fadb7', [0, .25, 0], [1.7, .45, 1.7]], [ring(1.3, .1, TAU, 20), '#e23a2e', [0, .82, 0], 1, [Math.PI / 2, 0, 0]]]), glow: () => sculpt(turnAbout(10, (a, i) => [ball(6, 5), i % 2 ? '#9ff0cf' : '#ffe27a', [Math.sin(a) * 2.3, .5, Math.cos(a) * 2.3], .17])) },
   bus: { r: 2.2, top: 5.4, speed: 6, seats: [[-.55, 3.45, 1.6], [.55, 3.45, .2], [-.5, 3.45, -1.5], [.55, 3.45, -2.8]], geo: () => sculpt([[box(), '#d3281f', [0, 1.9, 0], [2.7, 2.8, 8]], [box(), '#d3281f', [0, 3.9, 0], [2.7, .9, 8]], [box(), '#5a4a42', [0, 3.38, 0], [2.5, .1, 7.7]], [box(), '#fff3dc', [0, 3.4, 0], [2.76, .16, 8.06]], ...each([-1.36, 1.36], x => [-2.9, -1.45, 0, 1.45, 2.9].map(z => [box(), '#5f7a86', [x, 2.3, z], [.04, .95, 1.2]])), [box(), '#5f7a86', [0, 2.3, 4.02], [2.3, 1, .04]], [box(), '#fffef8', [0, 3.95, 4.02], [1.9, .45, .05]], [box(), '#23282b', [0, 3.95, 4.05], [1.5, .14, .03]], ...each([-.95, .95], x => [[ball(8, 6), '#fff3b0', [x, 1.05, 4.03], .2]]), ...wheels(1.25, 2.5, .55)]) },
+};
+
+/* ───────────── set pieces: a bit of theatre on some holes. Each takes the hole's group and returns its own tick ───────────── */
+const SHOWS = {
+  /* the Cornish Space Fleet: five pasties, crimped along the top, on jam-jar engines, each flown by a goat */
+  pasties(root, land) {
+    const crust = p => p.y < -.5 ? '#c98a3c' : noise(p.x * 1.4 + 5, p.z * 2 + p.y) > .62 ? '#d99a48' : '#eab866';
+    const hull = sculpt([[ball(20, 12), crust, [0, 0, 0], [3.6, 1.35, 1.8]], ...Array.from({ length: 17 }, (_, i) => { const a = i / 16 * Math.PI; return [ball(8, 6), i % 2 ? '#d99a48' : '#f0c67c', [Math.cos(a) * 3.55, .1 + Math.sin(a) * 1.5, 0], [.34, .42, .3], [0, 0, a]]; }),
+      ...[-.7, .7].flatMap(z => [[tube(.42, .42, 10), '#c22f3a', [-3.5, -.15, z], [1, .9, 1], [0, 0, Math.PI / 2]], [tube(.46, .46, 10), '#fffef8', [-3.05, -.15, z], [1, .18, 1], [0, 0, Math.PI / 2]]]), ...[-1.4, -.8, -.2].map(x => [box(), '#8a5a24', [x, .95, 1.12], [.12, .5, .1], [-.7, 0, .3]])]);
+    const flame = sculpt([-.7, .7].flatMap(z => [0, 1, 2, 3].map(i => [ball(8, 6), ['#fffef8', '#fff3d6', '#ffe0a8', '#ffc46b'][i], [-4.2 - i * .75, -.15, z], .38 - i * .07]))), bowl = new THREE.SphereGeometry(.95, 16, 10), { head, face, horns } = herd.parts;
+    const ships = [[0, 0, 0], [-8, 1.5, 5], [-8, -1, -5], [-16, 2.5, 10], [-16, -.5, -10]].map(slot => {
+      const s = new Group(), pilot = new Group(), dome = new Mesh(bowl, GLASS); s.add(new Mesh(hull, CLAY), new Mesh(flame, GLOW), pilot, dome); for (const g of [head, face, horns]) pilot.add(new Mesh(g, CLAY));
+      pilot.position.set(.9, 1.05, 0); pilot.rotation.y = Math.PI / 2; pilot.scale.setScalar(1.15); dome.position.set(1.2, 1.75, 0); dome.renderOrder = 4; s.userData.slot = slot; root.add(s); return s;
+    });
+    return (dt, t) => {
+      const lead = lerp(-1.25, 1.25, t * .062 % 1), mid = land.length * .5;
+      for (const s of ships) { const [x, y, z] = s.userData.slot, b = lead + x * .011; s.position.set(Math.sin(b) * 95, 27 + Math.cos(b * 1.3) * 9 + y + Math.sin(t * 1.6 + x) * .7, -mid - Math.cos(b) * 34 + z); s.rotation.set(Math.sin(t * 1.3 + z) * .14, b * .35, Math.cos(b * 1.2) * -.12 * Math.sign(b)); s.children[1].scale.x = .85 + Math.sin(t * 21 + x) * .16; }
+    };
+  },
+  /* the goats lay siege to their own castle, with scones */
+  trebuchet(root, land) {
+    const at = v3(-17, 0, -27); at.y = land.height(at.x, at.z); const wood = '#8a5f38', g = new Group(); g.position.copy(at); g.rotation.y = Math.PI - Math.atan2(17, 115); root.add(g);
+    g.add(new Mesh(sculpt([...[-1.1, 1.1].flatMap(x => [[box(), wood, [x, .3, 0], [.35, .35, 6]], [box(), wood, [x, 2.4, -1], [.3, 5, .3], [.42, 0, 0]], [box(), wood, [x, 2.4, 1], [.3, 5, .3], [-.42, 0, 0]]]), [box(), wood, [0, .3, 2.4], [2.4, .3, .3]], [box(), wood, [0, .3, -2.4], [2.4, .3, .3]], [tube(.16, .16, 8), '#4a4f52', [0, 4.5, 0], [1, 2.8, 1], [0, 0, Math.PI / 2]]]), CLAY));
+    /* the long end of the arm points back (-z) and swings up and over towards the castle (+z) */
+    const arm = new Mesh(sculpt([[box(), '#a3733f', [0, 0, -1.7], [.3, .3, 7.4]], [box(), '#6d6f6a', [0, -.9, 2], [1.5, 1.7, 1.3]], [tube(.7, .4, 10), '#a3733f', [0, .22, -5.3], [1, .3, 1]]]), CLAY); arm.position.y = 4.5; g.add(arm);
+    const scone = new Mesh(sculpt([[tube(.8, .85, 14), '#e2b063', [0, 0, 0], [1, .7, 1]], [ball(12, 6), '#c22f3a', [0, .36, 0], [.74, .16, .74]], [ball(10, 6), '#fffdf2', [0, .56, 0], [.46, .26, .46]]]), CLAY); root.add(scone);
+    const v = v3(), hand = v3(); let last = 0, flying = false; land.posts.push({ x: at.x, z: at.z, r: 2, top: at.y + 5 });
+    return (dt, t) => {                                     // eight seconds: wind down, wait, fling
+      const k = t % 8, down = -.72, up = 1.5; arm.rotation.x = k < 3.5 ? lerp(up, down, smooth(0, 3.5, k)) : k < 5 ? down : lerp(down, up, 1 - Math.exp(-(k - 5) * 9)); arm.updateWorldMatrix(true, false); arm.localToWorld(hand.set(0, .75, -5.3));
+      if (k > 5.16 && last <= 5.16 && last > 4) { flying = true; scone.position.copy(hand); const T = 2.5; v.set((-7 + Math.random() * 14 - hand.x) / T, (5 - hand.y) / T + EARTH * T / 2, (-139 - hand.z) / T); if (play.phase === 'aim') sound.whoosh(.25); }
+      if (flying) { v.y -= EARTH * dt; scone.position.addScaledVector(v, dt); scone.rotation.x += dt * 5; if (scone.position.z < -138.5 || scone.position.y < WATERLINE) { flying = false; bits.burst(scone.position, { n: 26, colours: ['#e2b063', '#fffdf2', '#c22f3a'], speed: 5, up: 5, size: .22 }); scone.position.y = -50; } }
+      else if (k < 5.16 && k > .8) { scone.position.copy(hand); scone.rotation.set(-arm.rotation.x, 0, 0); }
+      last = k;
+    };
+  },
 };
 
 /* ───────────── light and air ───────────── */
@@ -853,7 +930,8 @@ const terrainMaterial = new THREE.ShaderMaterial({
       vec3 g=mix(uGreenA,uGreenB,mix(.5,check,calm)); g*=1.+(fine.g-.5)*.05*near;
       c=mix(c,g,smoothstep(.5-soft,.5+soft,m.g));
       float s=smoothstep(.5-soft,.5+soft,m.b+rag*.5); vec3 sd=uSand*(1.+(fine.g-.5)*.1*near+(fine.b-.5)*.07); sd*=mix(.8,1.,smoothstep(.5,.56,m.b)); c=mix(c,sd,s);
-      float shore=uWet*smoothstep(uWater+.62,uWater+.3,vP.y+(fine.r-.5)*.3); c=mix(c,uShore,shore); c=mix(c,uDeep,uWet*smoothstep(uWater,uWater-1.4,vP.y));
+      float steep=smoothstep(.74,.6,normalize(vN).y)*(1.-m.g); c=mix(c,mix(vec3(.43,.41,.37),vec3(.6,.57,.5),fine.r+(fine.g-.5)*.4*near),steep*.92);
+      float shore=uWet*(1.-s)*smoothstep(uWater+.62,uWater+.3,vP.y+(fine.r-.5)*.3); c=mix(c,uShore,shore); c=mix(c,uDeep,uWet*smoothstep(uWater,uWater-1.4,vP.y));
       vec3 n=normalize(vN); float lit=max(dot(n,uSun),0.)*(1.-m.a*.62);
       c*=mix(uSoil,uSky,n.y*.5+.5)+uSunCol*lit;
       gl_FragColor=vec4(mix(c,uFog,smoothstep(130.,620.,away)*.96),1.);
@@ -898,22 +976,21 @@ function shadow(land, x, y, z, w, l = w, yaw = 0) {      // soft shadow laid on 
 const _quat = new Quaternion();
 
 /* ───────────── scenery that never changes: peaks and goat-shaped clouds ───────────── */
-const horizon = { group: new Group(), far: new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), near: new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }) }; scene.add(horizon.group);
+const horizon = { group: new Group(), near: new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }) }; scene.add(horizon.group);
 {
-  const r = rng(5), layers = { far: new Group(), near: new Group() };
-  const cone = (x, z, w, h, snow, base) => {
+  const r = rng(5), layers = { around: new Group(), ahead: new Group() };
+  const cone = (x, z, w, h) => {
     const g = new THREE.ConeGeometry(w, h, 9, 6).toNonIndexed(), P = g.attributes.position, col = [], c = new Color(), seed = r() * 90;
     for (let i = 0; i < P.count; i++) { const y = P.getY(i) / h + .5, k = 1 + (noise(P.getX(i) * .045 + seed, P.getZ(i) * .045 + y * 5) - .5) * .75 * (1 - y * .7); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); P.setY(i, P.getY(i) + (noise(P.getX(i) * .06, P.getZ(i) * .06 + seed) - .5) * h * .13 * (y < .95 ? 1 : 0)); }
     g.computeVertexNormals();
-    for (let i = 0; i < P.count; i += 3) { const y = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3 / h + .5, n = noise(i * .7, seed), lit = clamp(g.attributes.normal.getX(i) * -.6 + g.attributes.normal.getZ(i) * .5 + .45); c.set(snow && y + n * .16 > .56 ? '#f6fbff' : base).multiplyScalar(lerp(.74, 1.06, lit)); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.translate(x, h / 2 - 34, z); const m = new Mesh(g, horizon[snow ? 'far' : 'near']); m.renderOrder = -1; layers[snow ? 'far' : 'near'].add(m);
+    for (let i = 0; i < P.count; i += 3) { const y = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3 / h + .5, n = noise(i * .7, seed), lit = clamp(g.attributes.normal.getX(i) * -.6 + g.attributes.normal.getZ(i) * .5 + .45); c.set('#eef2ea').multiplyScalar(1 + n * .04).multiplyScalar(lerp(.74, 1.06, lit)); for (let j = 0; j < 3; j++) col.push(c.r, c.g, c.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.translate(x, h / 2 - 34, z); const m = new Mesh(g, horizon.near); m.renderOrder = -1; layers[-z > 300 && Math.abs(x) < 330 ? 'ahead' : 'around'].add(m);
   };
-  for (let i = 0; i < 15; i++) { const a = i / 15 * TAU + r() * .2, d = 640 + r() * 120; cone(Math.sin(a) * d, -Math.cos(a) * d, 150 + r() * 90, 190 + r() * 170, true, '#8fb3cf'); }
-  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + r() * .3, d = 470 + r() * 60; cone(Math.sin(a) * d, -Math.cos(a) * d, 130 + r() * 70, 72 + r() * 56, false, '#eef2ea'); }
-  horizon.group.add(layers.far, layers.near); horizon.layers = layers;
+  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + r() * .3, d = 470 + r() * 60; cone(Math.sin(a) * d, -Math.cos(a) * d, 130 + r() * 70, 72 + r() * 56); }
+  horizon.group.add(layers.around, layers.ahead); horizon.layers = layers;
   const puffs = flock(ball(9, 7), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#8fa9ba', fog: false }), 130, horizon.group);
   const goatish = [[0, 0, 13, 7], [-9, 1, 8, 7], [9, 1, 8, 7], [16, 9, 5, 6], [21, 13, 6.5, 4.5], [27, 11, 4, 3], [19, 19, 1.8, 4], [-8, -8, 2.6, 6], [-3, -8, 2.4, 5], [7, -8, 2.6, 6], [12, -8, 2.4, 5], [-17, 6, 2.6, 3.4]];
-  for (let i = 0; i < 9; i++) { const a = -2.2 + i * .56 + r() * .25, d = 520 + r() * 90, y = 150 + r() * 120, k = 1.8 + r() * 1.5, flip = r() < .5 ? -1 : 1; for (const [x, dy, w, h] of goatish) puffs.put(_m.compose(_p.set(Math.sin(a) * d + Math.cos(a) * x * k * flip, y + dy * k, -Math.cos(a) * d + Math.sin(a) * x * k * flip), _q.setFromAxisAngle(UP, -a), _s.set(w * k, h * k, 5 * k))); }
+  for (let i = 0; i < 9; i++) { const a = -2.2 + i * .56 + r() * .25, d = 520 + r() * 90, y = 112 + r() * 62, k = 1.8 + r() * 1.5, flip = r() < .5 ? -1 : 1; for (const [x, dy, w, h] of goatish) puffs.put(_m.compose(_p.set(Math.sin(a) * d + Math.cos(a) * x * k * flip, y + dy * k, -Math.cos(a) * d + Math.sin(a) * x * k * flip), _q.setFromAxisAngle(UP, -a), _s.set(w * k, h * k, 5 * k))); }
   puffs.done(); horizon.clouds = puffs.mesh;
 
   /* night sky: loose stars, three goat constellations, and somewhere to look at */
@@ -952,6 +1029,8 @@ const LITTER = {                                           // small things in th
   heather: [() => sculpt([[new THREE.ConeGeometry(.12, .42, 5), '#ffffff', [0, .2, 0]], [new THREE.ConeGeometry(.09, .34, 5), '#e6d6ee', [.13, .15, .06]]]), ['#a86fb8', '#b985c4', '#94609f', '#c79ad0'], 8, 1.2],
 };
 
+/* the flag of Cornwall: a white cross on black. shared by every pin, so it is never disposed */
+const piran = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 128; c.height = 80; g.fillStyle = '#17181b'; g.fillRect(0, 0, 128, 80); g.fillStyle = '#ffffff'; g.fillRect(52, 0, 22, 80); g.fillRect(0, 29, 128, 22); return new THREE.CanvasTexture(c); })();
 function signTexture(text) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 300;
   g.fillStyle = '#9b6a3f'; g.fillRect(0, 0, 512, 300); g.fillStyle = '#8a5a33'; for (let i = 0; i < 4; i++) g.fillRect(0, 72 * i + 70, 512, 4);
@@ -968,7 +1047,7 @@ function signTexture(text) {
 const world = {
   land: null, group: null, flag: null,
   build(hole) {
-    if (this.group) { scene.remove(this.group); this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.own) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); if (o.material !== CLAY && o.material !== terrainMaterial && o.material !== waterMaterial) o.material.dispose(); } }); terrainMaterial.uniforms.uMask.value?.dispose(); }
+    if (this.group) { scene.remove(this.group); this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.own) { o.geometry.dispose(); if (o.material.map && o.material.map !== piran) o.material.map.dispose(); if (o.material !== CLAY && o.material !== terrainMaterial && o.material !== waterMaterial) o.material.dispose(); } }); terrainMaterial.uniforms.uMask.value?.dispose(); }
     const land = this.land = survey(hole), root = this.group = new Group(), r = land.rand; scene.add(root);
     const own = (geo, mat, parent = root) => { const m = new Mesh(geo, mat); m.userData.own = true; parent.add(m); return m; };
     const { sky: S, light: L, ground: G, grows, weather: falling } = land.setting, b = land.box, { W, grid } = land;
@@ -976,14 +1055,14 @@ const world = {
     /* light and air */
     sunLight.color.set(L.sun); sunLight.intensity = L.k; airLight.color.set(L.sky); airLight.groundColor.set(L.soil); airLight.intensity = L.ambient; scene.fog.color.set(S.low);
     sheen.uSunCol.value.set(L.sun).multiplyScalar(L.k); sheen.uSky.value.set(L.sky).multiplyScalar(L.ambient); sheen.uSoil.value.set(L.soil).multiplyScalar(L.ambient); sheen.uFog.value.set(S.low); sheen.uTop.value.set(S.top); sheen.uNight.value = S.stars ? 1 : 0;
-    horizon.group.position.set(b.x + b.nx * b.cell / 2, 0, b.z + b.nz * b.cell / 2); for (const k of ['far', 'near']) { horizon.layers[k].visible = !!S[k]; if (S[k]) horizon[k].color.set(S[k]); }
+    horizon.group.position.set(b.x + b.nx * b.cell / 2, 0, b.z + b.nz * b.cell / 2); horizon.layers.around.visible = !!S.near; horizon.layers.ahead.visible = !!S.near && !hole.coast; if (S.near) horizon.near.color.set(S.near);
     horizon.clouds.visible = !!S.clouds; horizon.stars.visible = !!S.stars; ceiling.visible = !!S.ceiling; weather.set(falling);
 
     /* terrain mesh, its rim pushed out to meet the hills */
     const pos = new Float32Array(grid.length * 3), nor = new Float32Array(grid.length * 3), idx = new Uint32Array(b.nx * b.nz * 6); let q = 0;
     for (let j = 0; j <= b.nz; j++) for (let i = 0; i <= b.nx; i++) {
       const k = j * W + i, x = b.x + i * b.cell, z = b.z + j * b.cell, rimX = i === 0 ? -1 : i === b.nx ? 1 : 0, rimZ = j === 0 ? -1 : j === b.nz ? 1 : 0, rim = rimX || rimZ;
-      land.slope(x, z, _t); _t.set(-_t.x, 1, -_t.z).normalize(); pos.set([x + rimX * 420, grid[k] + (rim ? 14 : 0), z + rimZ * 420], k * 3); nor.set([_t.x, _t.y, _t.z], k * 3);
+      land.slope(x, z, _t); _t.set(-_t.x, 1, -_t.z).normalize(); pos.set([x + rimX * 420, grid[k] + (rim && grid[k] > 0 ? 14 : 0), z + rimZ * 420], k * 3); nor.set([_t.x, _t.y, _t.z], k * 3);
       if (i < b.nx && j < b.nz) { idx.set([k, k + W, k + 1, k + 1, k + W, k + W + 1], q); q += 6; }
     }
     const ground = new THREE.BufferGeometry(); ground.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ground.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); ground.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -999,7 +1078,7 @@ const world = {
     const paint = new THREE.DataTexture(mask, mw, mh, THREE.RGBAFormat); paint.minFilter = paint.magFilter = THREE.LinearFilter; paint.needsUpdate = true;
     const U = terrainMaterial.uniforms; U.uMask.value = paint; U.uBox.value.set(b.x, b.z, 1 / mw, 1 / mh); U.uWet.value = land.wetHole ? 1 : 0; U.uTile.value = G.tile || 0; U.uTarmac.value = G.tarmac || 0; U.uHoles.value = G.holes || 0; U.uZebra.value.set(...(hole.zebra || [-999, -999]));
     for (const [k, c] of [['uRoughA', G.rough[0]], ['uRoughB', G.rough[1]], ['uFairA', G.fair[0]], ['uFairB', G.fair[1]], ['uGreenA', G.green[0]], ['uGreenB', G.green[1]], ['uSand', G.sand], ['uShore', G.shore], ['uDeep', G.deep]]) U[k].value.set(c); waterMaterial.uniforms.uWater.value.set(G.water);
-    if (land.wetHole) { const w = own(new THREE.PlaneGeometry(b.nx * b.cell, b.nz * b.cell).rotateX(-Math.PI / 2), waterMaterial); w.position.set(b.x + b.nx * b.cell / 2, WATERLINE, b.z + b.nz * b.cell / 2); w.renderOrder = 2; }
+    if (land.wetHole) { const w = own(new THREE.PlaneGeometry(2600, 2600).rotateX(-Math.PI / 2), waterMaterial); w.position.set(b.x + b.nx * b.cell / 2, WATERLINE, b.z + b.nz * b.cell / 2); w.renderOrder = 2; }
 
     /* everything that grows, or has at least been put there */
     for (const [kind] of grows) {
@@ -1017,7 +1096,7 @@ const world = {
     const hoop = (r0, r1, colour, y) => { const m = own(new THREE.RingGeometry(r0, r1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: colour, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), cup); m.position.y = y; m.renderOrder = 1; };
     hoop(0, CUP, '#0e2417', .025); hoop(CUP * .55, CUP * .98, '#1d3f29', .03); hoop(CUP * .96, CUP * 1.12, '#fffef8', .035);
     own(sculpt([[tube(.05, .05, 8), p => Math.floor(p.y * 1.25) % 2 ? '#e23a2e' : '#fffef8', [0, 2.7, 0], [1, 5.4, 1]], [ball(8, 6), '#ffc934', [0, 5.45, 0], .11]]), CLAY, cup);
-    const cloth = new THREE.PlaneGeometry(2.3, 1.4, 10, 3).translate(1.15, 0, 0); this.flag = own(cloth, new THREE.MeshLambertMaterial({ color: '#e23a2e', emissive: '#7a1510', side: THREE.DoubleSide }), cup); this.flag.position.y = 4.6; this.flag.userData.rest = cloth.attributes.position.array.slice(); this.cup = cup;
+    const cloth = new THREE.PlaneGeometry(2.3, 1.4, 10, 3).translate(1.15, 0, 0); this.flag = own(cloth, new THREE.MeshLambertMaterial({ map: piran, emissive: '#5a5a5a', emissiveMap: piran, side: THREE.DoubleSide }), cup); this.flag.position.y = 4.6; this.flag.userData.rest = cloth.attributes.position.array.slice(); this.cup = cup;
 
     /* boards, buildings, traffic */
     for (const [x, d, text] of hole.signs || []) {
@@ -1027,7 +1106,8 @@ const world = {
     }
     const put = (family, kind, x, y, z, turn) => { const g = new Group(); g.position.set(x, y, z); g.rotation.y = turn; g.add(new Mesh(model(family, kind, 'geo'), CLAY)); if (model(family, kind, 'glow')) g.add(new Mesh(model(family, kind, 'glow'), GLOW)); root.add(g); return g; };
     for (const l of land.landmarks) put(LANDMARKS, l.kind, l.x, l.y, l.z, l.turn);
-    this.vehicle = null; if (hole.vehicle) { const spec = VEHICLES[hole.vehicle], post = { x: 0, z: 0, r: spec.r, top: 0 }; land.posts.push(post); this.vehicle = { spec, post, way: land.length * .35, dir: 1, yaw: 0, body: put(VEHICLES, hole.vehicle, 0, 0, 0, 0) }; }
+    this.traffic = (hole.traffic || []).map(([kind, lane = .62, start = .35]) => { const spec = VEHICLES[kind], post = { x: 0, z: 0, r: spec.r, top: 0 }; land.posts.push(post); return { spec, post, lane: lane * hole.width, way: land.length * start, dir: 1, yaw: 0, body: put(VEHICLES, kind, 0, 0, 0, 0) }; });
+    this.show = SHOWS[hole.show]?.(root, land);
     return land;
   },
   /* fell (visually) any tree standing between the lens and the player */
@@ -1038,10 +1118,13 @@ const world = {
     }
   },
   drive(dt, t) {                                           // up the edge of the fairway and back again
-    const v = this.vehicle, { land } = this; if (!v) return; const lane = land.hole.width * .62, at = s => { const a = land.pointAt(s); return [a.x - a.dz * lane, a.z + a.dx * lane]; };
-    v.way += dt * v.spec.speed * v.dir; if (v.way > land.length - 26 || v.way < 14) { v.dir *= -1; v.way = clamp(v.way, 14, land.length - 26); }
-    const [x, z] = at(v.way), [nx, nz] = at(v.way + v.dir * 2), lift = v.spec.hover ? v.spec.hover + Math.sin(t * 1.7) * .3 : 0, y = land.height(x, z) + lift; v.yaw += wrap(Math.atan2(nx - x, nz - z) - v.yaw) * ease(3, dt);
-    v.body.position.set(x, y, z); v.body.rotation.set(0, v.yaw, v.spec.hover ? Math.sin(t * 1.3) * .08 : 0); Object.assign(v.post, { x, z, top: y + v.spec.top }); v.body.updateMatrixWorld();
+    const { land } = this; this.show?.(dt, t);
+    for (const v of this.traffic) {
+      const at = s => { const a = land.pointAt(s); return [a.x - a.dz * v.lane, a.z + a.dx * v.lane]; };
+      v.way += dt * v.spec.speed * v.dir; if (v.way > land.length - 26 || v.way < 14) { v.dir *= -1; v.way = clamp(v.way, 14, land.length - 26); }
+      const [x, z] = at(v.way), [nx, nz] = at(v.way + v.dir * 2), lift = v.spec.hover ? v.spec.hover + Math.sin(t * 1.7) * .3 : 0, y = land.height(x, z) + lift; v.yaw += wrap(Math.atan2(nx - x, nz - z) - v.yaw) * ease(3, dt);
+    v.body.position.set(x, y, z); v.body.rotation.set(0, v.spec.spin ? t * v.spec.spin : v.yaw, v.spec.hover ? Math.sin(t * 1.3) * .08 : 0); Object.assign(v.post, { x, z, top: y + v.spec.top }); v.body.updateMatrixWorld();
+    }
   },
   update(dt, t, wind) {
     sheen.uTime.value = t; sky.position.copy(camera.position);
@@ -1054,13 +1137,13 @@ const world = {
 /* ───────────── the management ─────────────
    Every goat is one record; the whole herd is redrawn each frame from those records in about ten draws. */
 const herd = (() => {
-  const g = goatParts(), MAX = 190, goats = [], M = new Matrix4(), H = new Matrix4(), L = new Matrix4();
-  const FAR = 30, kit = { farBody: flock(g.farBody, CROWD, MAX), farHead: flock(g.farHead, CROWD, MAX), body: flock(g.body, CROWD, MAX), pied: flock(g.pied, CROWD, MAX), head: flock(g.head, CROWD, MAX), face: flock(g.face, CROWD, MAX), horns: flock(g.horns, CROWD, MAX), ramHorns: flock(g.ramHorns, CROWD, 16), leg: flock(g.leg, CROWD, MAX * 4), vest: flock(g.vest, CROWD, 40), cap: flock(g.cap, CROWD, 8), crown: flock(g.crown, CROWD, 2), ...Object.fromEntries(['flatcap', 'tie', 'hanky', 'bowler', 'helm', 'bobble', 'druid'].map(k => [k, flock(g[k], CROWD, MAX)])), helmet: flock(g.helmet, GLASS, MAX), bag: flock(g.bag, CROWD, 2), float: flock(g.float, CROWD, 16) }; kit.helmet.mesh.renderOrder = 4;
+  const g = goatParts(), MAX = 290, goats = [], M = new Matrix4(), H = new Matrix4(), L = new Matrix4();
+  const FAR = 24, kit = { farBody: flock(g.farBody, CROWD, MAX), farHead: flock(g.farHead, CROWD, MAX), body: flock(g.body, CROWD, MAX), pied: flock(g.pied, CROWD, MAX), head: flock(g.head, CROWD, MAX), face: flock(g.face, CROWD, MAX), horns: flock(g.horns, CROWD, MAX), ramHorns: flock(g.ramHorns, CROWD, 16), leg: flock(g.leg, CROWD, MAX * 4), vest: flock(g.vest, CROWD, 40), cap: flock(g.cap, CROWD, 8), crown: flock(g.crown, CROWD, 2), ...Object.fromEntries(['flatcap', 'tie', 'hanky', 'bowler', 'helm', 'bobble', 'druid'].map(k => [k, flock(g[k], CROWD, MAX)])), helmet: flock(g.helmet, GLASS, MAX), bag: flock(g.bag, CROWD, 2), float: flock(g.float, CROWD, 20), board: flock(g.board, CROWD, 12) }; kit.helmet.mesh.renderOrder = 4;
   const ON_BODY = new Set(['vest', 'tie', 'bag']);
   let land = null, partying = 0, silly = false;
 
   function add(role, x, z, more = {}) {
-    const goat = { role, x, z, y: land.height(x, z), yaw: Math.random() * TAU, size: .82 + Math.random() * .36, coat: new Color(pick(COATS)), pied: Math.random() < .3, act: 'graze', wait: Math.random() * 6, speed: 0, gait: Math.random() * 9, nod: 0, turn: 0, lean: 0, home: { x, z }, cool: 0, seed: Math.random() * 9, solid: true, ...more }; goat.wear = [...(more.wear || []), ...(role === 'golden' ? [] : land.setting.wear.filter(([, share], i) => Math.random() < share || !i && (role === 'caddie' || role === 'lunch')).map(w => w[0]))];
+    const goat = { role, x, z, y: land.height(x, z), yaw: Math.random() * TAU, size: .82 + Math.random() * .36, coat: new Color(pick(COATS)), pied: Math.random() < .3, act: 'graze', wait: Math.random() * 6, speed: 0, gait: Math.random() * 9, nod: 0, turn: 0, lean: 0, home: { x, z }, cool: 0, seed: Math.random() * 9, solid: true, target: !['caddie', 'lunch', 'giant'].includes(role), ...more }; goat.wear = [...(more.wear || []), ...(role === 'golden' ? [] : land.setting.wear.filter(([, share], i) => Math.random() < share || !i && (role === 'caddie' || role === 'lunch')).map(w => w[0]))];
     if (more.coat) goat.coat = new Color(more.coat); goats.push(goat); return goat;
   }
   const spot = (test, tries = 60) => { for (let i = 0; i < tries; i++) { const p = test(); if (p && land.open(p.x, p.z, .6) && Math.hypot(p.x, p.z) > 6 && !land.built(p.x, p.z, -2) && !land.posts.some(o => Math.hypot(o.x - p.x, o.z - p.z) < o.r + .8)) return p; } return null; };
@@ -1068,8 +1151,8 @@ const herd = (() => {
   const R = (a, b) => a + Math.random() * (b - a), side = () => Math.random() < .5 ? -1 : 1;
 
   function populate(l) {
-    land = l; goats.length = 0; partying = 0; silly = !!l.setting.silly; const { hole } = l, h = hole.herd, w = hole.width;
-    for (let i = 0; i < h.graze; i++) { const p = spot(() => beside(R(.08, 1) * l.length, (Math.random() < .34 ? R(-w, w) : side() * R(w, w + 24)))); if (p) add('graze', p.x, p.z, i % 4 === 0 ? { size: R(.5, .62) } : {}); }
+    land = l; goats.length = 0; partying = 0; silly = !!l.setting.silly; const { hole } = l, w = hole.width, total = crowdAt(HOLES.indexOf(hole)), bold = .5 + HOLES.indexOf(hole) * .03, h = { graze: Math.round(total * .57), gallery: Math.round(total * .43), ram: 0, ...hole.herd };      // later holes: more goats, and more of them standing in the way
+    for (let i = 0; i < h.graze; i++) { const p = spot(() => beside(R(.08, 1) * l.length, (Math.random() < bold ? R(-w, w) : side() * R(w, w + 24)))); if (p && !(Math.abs(p.x) < 5 && p.z > -17)) add('graze', p.x, p.z, i % 4 === 0 ? { size: R(.5, .62) } : {}); }
     for (let i = 0; i < h.gallery; i++) {
       const p = spot(() => { const k = i / h.gallery; if (k < .55) { const a = R(-.6, Math.PI + .6), r = R(4, 9); return { x: l.green.x + Math.cos(a) * (l.green.rx + r), z: l.green.z - Math.sin(a) * (l.green.rz + r) }; } return k < .85 ? beside(R(.15, .9) * l.length, side() * (w + R(2, 6))) : { x: side() * R(6, 12), z: R(-12, 9) }; });
       if (p) add('gallery', p.x, p.z, { act: 'watch' });
@@ -1077,10 +1160,11 @@ const herd = (() => {
     for (let i = 0; i < h.ram; i++) { const p = spot(() => beside(lerp(.25, .92, (i + .5) / h.ram) * l.length, R(-w, w))); if (p) add('ram', p.x, p.z, { size: 1.32, coat: pick(['#4a3a30', '#3a3634', '#6b4a33']), pied: false }); }
     (h.cross || []).forEach((d, row) => { for (let i = 0; i < 6; i++) add('cross', -34 + i * 11.5 + row * 4, -d - R(-1, 1), { dir: row % 2 ? -1 : 1, act: 'cross', pace: 2.4 + row * .25, size: i % 3 ? 1 : .6 }); });
     for (let i = 0; i < (h.float || 0); i++) for (let k = 0; k < 200; k++) { const o = pick([...l.pond, ...l.moat]) || { x: R(-40, 40), z: -88, rx: 1, rz: 12 }, x = l.river.length ? o.x : o.x + R(-1, 1) * o.rx, z = o.z + R(-1, 1) * Math.max(o.rz, o.rx * (l.moat.length ? 1 : 0)); if (l.edge.water(x, z) < -4.5 && !goats.some(q => Math.hypot(q.x - x, q.z - z) < 4)) { add('float', x, z, { act: 'float', solid: true }); break; } }
+    for (let i = 0; i < (h.surf || 0); i++) { const o = l.pond[0], z = o.z + lerp(-.62, .62, i / (h.surf - 1)) * o.rz; add('surfer', R(-20, 14), z, { act: 'surf', dir: i % 2 ? 1 : -1, pace: 3.5 + (i % 3) * 1.4, wear: [] }); }
     for (let i = 0; i < (h.island || 0); i++) { const a = R(0, TAU), x = l.green.x + Math.cos(a) * (l.green.rx + 1.6), z = l.green.z + Math.sin(a) * (l.green.rz + 1.6); if (l.height(x, z) > WATERLINE + .5) add('gallery', x, z, { act: 'watch' }); }
     const gold = spot(() => beside(R(.35, .72) * l.length, side() * R(2, w - 2)), 200) || spot(() => beside(R(.2, .9) * l.length, side() * R(w, w + 6)), 200); if (gold) add('golden', gold.x, gold.z, { coat: '#ffcf3a', pied: false, size: 1.15, act: 'proud', wear: ['crown'] });
     let spare = 11; for (const p of l.perches) if (p.sure || spare-- > 0) add('perch', p.x, p.z, { act: 'perch', y: p.y, solid: false, size: p.sure ? 1 : .9, ...(p.yaw === undefined ? {} : { yaw: p.yaw }) });
-    if (world.vehicle) world.vehicle.spec.seats.forEach((seat, i) => add('driver', 0, 0, { act: 'drive', seat: v3(...seat), solid: false, size: i ? .8 : .9 }));
+    for (const ride of world.traffic) ride.spec.seats.forEach((seat, i) => add('driver', 0, 0, { act: 'drive', ride, seat: v3(...seat), solid: false, size: i ? .8 : .9 }));
     if (hole.giant) { const [x, d] = hole.giant, z = -d, k = 11; const G = add('giant', x, z, { size: k, coat: '#fffaf0', pied: false, yaw: Math.PI / 2, act: 'giant', solid: false }); G.y = l.height(x, z) - .4; for (const [hx, hz] of HIPS) l.posts.push({ x: x + hz * k, z: z - hx * k, r: .085 * k, top: G.y + .6 * k, giant: true }); l.belly = { x, y: G.y + .87 * k, z, rx: .66 * k, ry: .36 * k, rz: .36 * k }; }
     this.lunch = add('lunch', 3.3, -3.6, { act: 'watch', coat: '#fffaf0', size: 1.05, pied: true, yaw: -.8, solid: false });
     this.caddie = add('caddie', -4, 2, { act: 'wait', coat: '#e9e2d6', pied: false, wear: ['bag'], solid: false, size: 1.05 });
@@ -1092,20 +1176,23 @@ const herd = (() => {
     [-9, -7, 8, 10, 6, -12, 13].forEach((x, i) => add('graze', x, -14 - i * 4));
   }
 
+  const afloat = q => q.act === 'float' || q.act === 'surf';
   const walk = (q, x, z, speed, dt) => { const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(6, dt); q.speed = lerp(q.speed, speed, ease(6, dt)); const s = Math.min(q.speed * dt, d); q.x += Math.sin(q.yaw) * s; q.z += Math.cos(q.yaw) * s; return d; };
-  function update(dt, t, eye) {                            // eye = {at: what they stare at, live: it is moving, still: where not to stand}
+  function update(dt, t, eye) {                            // eye = {at: what they stare at, live: it is moving, nosy: worth a closer look, still: where not to stand}
     partying = Math.max(0, partying - dt);
     for (const q of goats) {
       q.cool = Math.max(0, q.cool - dt); q.wait -= dt; const dx = eye.at.x - q.x, dz = eye.at.z - q.z, near = Math.hypot(dx, dz); let nod = 0, turn = 0, hop = 0, pace = 0;
       const look = () => { turn = clamp(wrap(Math.atan2(dx, dz) - q.yaw), -1.25, 1.25); nod = clamp(-Math.atan2(eye.at.y - q.y - 1.4 * q.size, near), -1, .6); };
-      if (partying && q.act !== 'giant' && q.act !== 'drive' && q.act !== 'float') { const low = EARTH / land.gravity; hop = Math.abs(Math.sin((t * 7 + q.seed) / Math.sqrt(low))) * .42 * q.size * low; nod = Math.sin(t * 14 + q.seed) * .35; turn = Math.sin(t * 5 + q.seed) * .4; if (q.role !== 'perch') q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(3, dt); }
+      if (partying && q.act !== 'giant' && q.act !== 'drive' && !afloat(q)) { const low = EARTH / land.gravity; hop = Math.abs(Math.sin((t * 7 + q.seed) / Math.sqrt(low))) * .42 * q.size * low; nod = Math.sin(t * 14 + q.seed) * .35; turn = Math.sin(t * 5 + q.seed) * .4; if (q.role !== 'perch') q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(3, dt); }
+      else if (eye.nosy && !q.cool && q.seed > 5.6 && (q.role === 'graze' || q.role === 'gallery') && near < 11 && eye.at.y - q.y < 2.5) { walk(q, eye.at.x, eye.at.z, 5.8, dt); pace = q.speed; nod = .5; }      // about a third of them have to go and look
       else if (q.act === 'flee') { pace = 5.6; q.x += Math.sin(q.yaw) * pace * dt; q.z += Math.cos(q.yaw) * pace * dt; hop = Math.abs(Math.sin(q.gait * .5)) * .25; if (q.wait < 0 || !land.open(q.x + Math.sin(q.yaw) * 2, q.z + Math.cos(q.yaw) * 2, .5)) { q.act = q.role === 'gallery' ? 'watch' : 'graze'; q.wait = 1; } }
       else if (q.act === 'go') { const d = walk(q, q.goal.x, q.goal.z, q.goal.speed || 2.6, dt); pace = q.speed; if (d < (q.goal.near || .3)) { const f = q.goal.then; q.act = 'watch'; f && f(q); } }
       else if (q.act === 'eat') nod = 2.05 + Math.sin(t * 16) * .09;
       else if (q.act === 'chew') { look(); nod = -.25 + Math.sin(t * 13) * .12; }
       else if (q.act === 'cross') { q.yaw += wrap((q.dir > 0 ? Math.PI / 2 : -Math.PI / 2) - q.yaw) * ease(5, dt); pace = q.pace; q.x += q.dir * pace * dt; const mid = 4; if ((q.x - mid) * q.dir > 34) q.x -= q.dir * 68; if (eye.live && near < 25) look(); }
       else if (q.act === 'float') { q.yaw += dt * .12 * (q.seed > 4.5 ? 1 : -1); look(); hop = Math.sin(t * 1.5 + q.seed) * .08; }
-      else if (q.act === 'drive') { const at = world.vehicle.body.localToWorld(_t.copy(q.seat)); q.x = at.x; q.y = at.y; q.z = at.z; q.yaw = world.vehicle.yaw; look(); }
+      else if (q.act === 'drive') { const at = q.ride.body.localToWorld(_t.copy(q.seat)); q.x = at.x; q.y = at.y; q.z = at.z; q.yaw = q.ride.body.rotation.y; if (q.ride.spec.spin) nod = -.5; else look(); }
+      else if (q.act === 'surf') { q.x += q.dir * q.pace * dt; if (q.x * q.dir > 18) q.dir *= -1; q.yaw += wrap((q.dir > 0 ? Math.PI / 2 : -Math.PI / 2) - q.yaw) * ease(2.4, dt); hop = Math.sin(t * 2.1 + q.seed) * .16; q.tilt = Math.sin(t * 1.7 + q.seed) * .16; look(); }
       else if (q.act === 'giant') { nod = 1.5 + Math.sin(t * .8) * .1; if (q.wait > 0 && q.cool) nod = -.4; }
       else if (q.act === 'proud') { q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(1.5, dt); nod = -.18 + Math.sin(t * 2) * .05; if (q.wait < 0) { q.wait = 4; } }
       else if (q.act === 'charge') { const d = walk(q, eye.at.x, eye.at.z, 9, dt); pace = 9; nod = .75; if (!eye.live || d > 16 || q.wait < 0) { q.act = 'graze'; q.wait = 2; } }
@@ -1115,10 +1202,11 @@ const herd = (() => {
       else if (q.act === 'watch' || q.act === 'perch') { look(); if (!q.still && q.act === 'watch') q.yaw += turn * ease(1.5, dt); nod += Math.max(0, Math.sin(t * 8 + q.seed * 3)) * .06; if (q.still) nod = clamp(nod, -.12, .25); }
       else { nod = 1.98 + Math.sin(t * 6 + q.seed) * .07; if (q.wait < 0) { if (Math.random() < .4) { q.wait = R(3, 8); q.act = 'graze'; } else { const x = q.home.x + R(-7, 7), z = q.home.z + R(-7, 7); if (land.open(x, z, 1) && !land.posts.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 1)) { q.goal = { x, z }; q.act = 'walk'; q.wait = 9; } else q.wait = 1; } } }
 
+      if (q.cool > .4 && q.cool <= .9 && !q.solid) hop += Math.sin((.9 - q.cool) / .5 * Math.PI) * .7;
       if (q.role === 'ram' && eye.live && eye.at.y - q.y < 1.5 && near < 11 && q.act !== 'charge' && !q.cool) { q.act = 'charge'; q.wait = 2.2; }
-      if (world.vehicle && q.solid && q.act !== 'float' && !q.still && Math.hypot(q.x - world.vehicle.post.x, q.z - world.vehicle.post.z) < world.vehicle.post.r + 1.3) scare(q, world.vehicle.post);
+      if (q.solid && !afloat(q) && !q.still) for (const { post } of world.traffic) if (Math.hypot(q.x - post.x, q.z - post.z) < post.r + 1.3) scare(q, post);
       if (eye.still && !q.still && q.role !== 'caddie' && q.act !== 'go' && q.solid && q.act !== 'cross' && inTheWay(q, eye.still)) scare(q, eye.still);
-      if (q.solid && q.act !== 'float' && q.act !== 'drive' || q.role === 'lunch' || q.role === 'caddie') q.y = land.height(q.x, q.z);
+      if (q.solid && !afloat(q) && q.act !== 'drive' || q.role === 'lunch' || q.role === 'caddie') q.y = land.height(q.x, q.z);
       q.nod += (nod - q.nod) * ease(partying ? 20 : 7, dt); q.turn += (turn - q.turn) * ease(7, dt); q.hop = hop; q.gait += pace * dt * 6.5 / q.size; q.stride = lerp(q.stride || 0, Math.min(.62, pace * .24), ease(8, dt));
     }
   }
@@ -1130,21 +1218,21 @@ const herd = (() => {
     const fwd = camera.getWorldDirection(_t).clone(), c = camera.position;
     for (const q of goats) {
       const dx = q.x - c.x, dy = q.y + q.size - c.y, dz = q.z - c.z, d = dx * fwd.x + dy * fwd.y + dz * fwd.z; if (d < -2 * q.size || d > 260 + q.size * 20) continue;
-      let pitch = 0; if (d < 70 && q.solid && q.act !== 'float') { const s = Math.sin(q.yaw) * .5, k = Math.cos(q.yaw) * .5; pitch = clamp(land.height(q.x - s, q.z - k) - land.height(q.x + s, q.z + k), -.7, .7); }
-      M.compose(_p.set(q.x, (q.act === 'float' ? WATERLINE - .42 * q.size : q.y) + (q.hop || 0), q.z), _q.setFromEuler(_e.set(pitch - (q.hop && partying ? .25 : 0), q.yaw + (silly && q.stride > .1 ? Math.sin(q.gait * .5) * .22 : 0), silly && q.stride > .1 ? Math.sin(q.gait) * .13 : 0, 'YXZ')), _s.setScalar(q.size));
+      let pitch = 0; if (d < 70 && q.solid && !afloat(q)) { const s = Math.sin(q.yaw) * .5, k = Math.cos(q.yaw) * .5; pitch = clamp(land.height(q.x - s, q.z - k) - land.height(q.x + s, q.z + k), -.7, .7); }
+      M.compose(_p.set(q.x, (q.act === 'float' ? WATERLINE - .42 * q.size : q.act === 'surf' ? WATERLINE + .2 : q.y) + (q.hop || 0), q.z), _q.setFromEuler(_e.set(pitch - (q.hop && partying ? .25 : 0), q.yaw + (silly && q.stride > .1 ? Math.sin(q.gait * .5) * .22 : 0), silly && q.stride > .1 ? Math.sin(q.gait) * .13 : q.tilt || 0, 'YXZ')), _s.setScalar(q.size));
       const far = d > FAR && q.size < 3; kit[far ? 'farBody' : q.pied ? 'pied' : 'body'].put(M, q.coat);
       H.compose(NECK, _q.setFromEuler(_e.set(q.nod, q.turn, 0, 'YXZ')), _s.setScalar(1)).premultiply(M);
       H.multiply(L.makeTranslation(0, -.02, 0)); kit[far ? 'farHead' : 'head'].put(H, q.coat); if (!far) kit.face.put(H); if (!far || q.role === 'ram') kit[q.role === 'ram' ? 'ramHorns' : 'horns'].put(H);
       if (d < 80) for (const w of q.wear) kit[w].put(ON_BODY.has(w) ? M : H);
-      if (q.act === 'float') kit.float.put(M);
+      if (q.act === 'float') kit.float.put(M); else if (q.act === 'surf') kit.board.put(M);
       if (!far) for (let i = 0; i < 4; i++) { let a = Math.sin(q.gait + (i === 0 || i === 3 ? 0 : Math.PI)) * (q.stride || 0); if (silly && q.stride > .1) a = i === 0 ? -Math.abs(Math.sin(q.gait * .5)) * 1.9 : i === 3 ? Math.max(0, Math.sin(q.gait * .5 + 1)) * 1.5 : a * .5; kit.leg.put(L.compose(_p.set(HIPS[i][0], .66, HIPS[i][1]), _q.setFromAxisAngle(X, q.act === 'drive' ? -1.1 : a), _s.setScalar(1)).premultiply(M), q.coat); }
-      if (d < 90 && q.role !== 'float' && q.role !== 'giant' && q.role !== 'perch') shadow(land, q.x, q.y + (q.hop || 0), q.z, .55 * q.size, .85 * q.size, q.yaw);
+      if (d < 90 && !afloat(q) && q.role !== 'giant' && q.role !== 'perch') shadow(land, q.x, q.y + (q.hop || 0), q.z, .55 * q.size, .85 * q.size, q.yaw);
     }
     for (const k in kit) kit[k].done();
   }
   /* did the loose club head run into anyone? */
-  function bump(p) { for (const q of goats) if (q.solid && !q.cool) { const r = .62 * q.size + HEAD, dx = p.x - q.x, dz = p.z - q.z; if (dx * dx + dz * dz < r * r && p.y > q.y - .3 && p.y < q.y + 1.35 * q.size) { q.cool = .9; return q; } } return null; }
-  const api = { goats, get partying() { return partying; }, populate, pose, update, draw, bump, scare, party(s) { partying = s; }, alarm(p, r) { for (const q of goats) if (q.solid && !['float', 'cross', 'golden', 'ram', 'driver'].includes(q.role) && Math.hypot(q.x - p.x, q.z - p.z) < r) scare(q, p); } };
+  function bump(p) { for (const q of goats) if (q.target && !q.cool) { const r = 1.02 * q.size + HEAD, dx = p.x - q.x, dz = p.z - q.z, y = afloat(q) ? WATERLINE : q.y; if (dx * dx + dz * dz < r * r && p.y > y - .3 && p.y < y + 1.75 * q.size) { q.cool = .9; return q; } } return null; }
+  const api = { goats, parts: g, get partying() { return partying; }, populate, pose, update, draw, bump, scare, party(s) { partying = s; }, alarm(p, r) { for (const q of goats) if (q.solid && !['float', 'surfer', 'cross', 'golden', 'ram', 'driver'].includes(q.role) && Math.random() < .5 && Math.hypot(q.x - p.x, q.z - p.z) < r) scare(q, p); } };
   return api;
 })();
 
@@ -1205,7 +1293,7 @@ const sound = (() => {
     splash() { noiseHit({ f: 900, to: 300, vol: .55, attack: .01, hold: .06, fall: .5, q: .5 }); noiseHit({ f: 3500, to: 1500, at: .08, vol: .2, fall: .4 }); [0, .16, .27].forEach((at, i) => tone(320 + i * 130, { to: 760 + i * 120, at: at + .22, vol: .1, fall: .1 })); },
     leaves: () => [0, .07, .15].forEach(at => noiseHit({ f: 3600, at, vol: .16, fall: .1, q: .7 })), wood: () => { tone(260, { to: 150, vol: .5, fall: .09, type: 'triangle' }); noiseHit({ f: 700, vol: .3, fall: .05 }); }, pole: () => { clank(.4); tone(880, { vol: .16, fall: .7 }); },
     butt(size = 1) { tone(150, { to: 55, vol: .7, fall: .14 }); noiseHit({ f: 480, vol: .4, fall: .07 }); bleat({ size, vol: .3, at: .06 }); }, munch: () => [0, .17, .34, .52].forEach(at => noiseHit({ f: 1500 - at * 900, at, vol: .3, fall: .08, q: 1.5 })), gulp: () => tone(210, { to: 520, vol: .4, attack: .03, fall: .13 }),
-    ready: () => { tone(880, { vol: .3, hold: .05, fall: .08 }); tone(1320, { at: .1, vol: .3, hold: .06, fall: .12 }); }, tick: () => tone(1200, { vol: .05, fall: .03 }), ui: () => tone(520, { to: 780, vol: .15, fall: .07, type: 'triangle' }),
+    score: n => [0, 4, 7].forEach((semi, i) => tone(523 * 2 ** ((semi + (n - 1) * 3) / 12), { at: .05 + i * .055, vol: .16, fall: .12, type: 'triangle' })), ready: () => { tone(880, { vol: .3, hold: .05, fall: .08 }); tone(1320, { at: .1, vol: .3, hold: .06, fall: .12 }); }, tick: () => tone(1200, { vol: .05, fall: .03 }), ui: () => tone(520, { to: 780, vol: .15, fall: .07, type: 'triangle' }),
     sunk(good) { [0, .07, .13, .18, .22].forEach((at, i) => tone(300 - i * 25, { at, vol: .3 - i * .04, fall: .06, type: 'triangle' })); (good ? [523, 659, 784, 1047, 1319] : [523, 494, 523, 392]).forEach((f, i) => { tone(f, { at: .35 + i * .11, vol: .22, hold: .06, fall: .28, type: 'triangle' }); tone(f / 2, { at: .35 + i * .11, vol: .14, hold: .05, fall: .2, type: 'square' }); }); for (let i = 0; i < 6; i++) bleat({ at: .5 + Math.random() * .9, vol: .12, size: .7 + Math.random() * .8 }); },
     fanfare: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { tone(f, { at: i * .13, vol: .22, hold: .07, fall: .3, type: 'triangle' }); tone(f * .75, { at: i * .13, vol: .1, hold: .07, fall: .3, type: 'square' }); }),
     clop() { [0, .09].forEach((at, i) => { tone(i ? 620 : 780, { to: 420, at, vol: .22, fall: .05, type: 'triangle' }); noiseHit({ f: 1300, at, q: 5, vol: .2, fall: .04 }); }); },
@@ -1216,8 +1304,8 @@ const buzz = ms => { try { navigator.vibrate?.(ms); } catch { /* not on this pho
 
 /* ───────────── what is remembered on this phone ───────────── */
 const $ = id => document.getElementById(id);
-const store = { best: null, round: { next: 0, scores: [] }, muted: false, arm: false, swung: 0 };
-try { Object.assign(store, JSON.parse(localStorage.getItem('old-goat') || '{}')); } catch { /* private browsing: play without memory */ }
+const fresh = () => ({ next: 0, scores: [], goats: [] }), store = { record: null, round: fresh(), muted: false, arm: false, swung: 0 };
+try { Object.assign(store, JSON.parse(localStorage.getItem('old-goat') || '{}')); store.round.goats ||= []; /* rounds saved before goats were worth anything */ } catch { /* private browsing: play without memory */ }
 const keep = () => { try { localStorage.setItem('old-goat', JSON.stringify(store)); } catch { /* same */ } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1241,7 +1329,7 @@ const dots = flock(ball(8, 6), new THREE.MeshBasicMaterial({ fog: false }), 60);
 const target = new Mesh(new THREE.RingGeometry(.78, 1, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .92, depthTest: false })); target.renderOrder = 3; scene.add(target);
 
 const play = {
-  land: null, hole: HOLES[0], index: 0, strokes: 0, first: true, phase: 'title', kind: 'full', aim: 0, wind: v3(), view: 'title', heading: v3(0, 0, -1),
+  land: null, hole: HOLES[0], index: 0, strokes: 0, goats: 0, chain: 0, first: true, phase: 'title', kind: 'full', aim: 0, wind: v3(), view: 'title', heading: v3(0, 0, -1),
   head: { p: v3(), v: v3(), mode: 'rest', dry: v3(), age: 0, spin: v3(), leaf: null }, pellet: { p: v3(), v: v3(), live: false },
 };
 const lieHere = () => play.first ? 'fairway' : play.land.surface(play.head.p.x, play.head.p.z);
@@ -1327,7 +1415,7 @@ const lens = { pos: v3(), look: v3(), at: v3(), to: v3(), cut: true, shake: 0, t
 const side = v3(), dir = v3();
 const sideOn = (away, ahead, up, p) => { const a = play.aim; dir.set(Math.sin(a), 0, -Math.cos(a)); side.set(Math.cos(a), 0, Math.sin(a)); p.copy(golfer.root.position).addScaledVector(side, away).addScaledVector(dir, ahead); p.y += up; };
 const VIEWS = {
-  title(p, l) { const y = play.land.height(0, 0), wide = camera.aspect > 1, low = wide && stage.h <= 520, x = low ? -1.55 : 0; p.set(x + Math.sin(clock.t * .25) * .35, y + 1.55, low ? 4.6 : wide ? 6.2 : 5.7); l.set(x, y + (low ? 1.15 : wide ? 1.35 : camera.aspect > .55 ? .92 : 1.08), 0); return 3; },
+  title(p, l) { const y = play.land.height(0, 0), wide = camera.aspect > 1, low = wide && stage.h <= 520, x = low ? -1.55 : 0; p.set(x + Math.sin(clock.t * .25) * .35, y + 1.55, low ? 4.6 : wide ? 6.2 : 5.7); l.set(x, y + (low ? 1.15 : wide ? 1.35 : camera.aspect > .55 ? .82 : .95), 0); return 3; },
   aim(p, l) { const h = play.head.p, putt = play.kind === 'putt', d = toPin(), back = putt ? 5.2 : 6.6, a = play.aim; dir.set(Math.sin(a), 0, -Math.cos(a)); side.set(Math.cos(a), 0, Math.sin(a)); p.copy(h).addScaledVector(dir, -back).addScaledVector(side, -.55); p.y = h.y + (putt ? 2.9 : 2.55); l.copy(h).addScaledVector(dir, putt ? Math.min(d * .6, 7) : 10).addScaledVector(side, -.15); l.y = h.y + (putt ? .1 : .95); return 7; },
   follow(p, l) { const h = play.head.p, d = toPin(), near = smooth(26, 8, d) * (play.head.mode === 'roll' ? 1 : .4), g = h.y - play.land.height(h.x, h.z); p.copy(h).addScaledVector(play.heading, -7.2); p.y = h.y + 2.7 + clamp(g * .1, 0, 2.5); const c = play.land.cup, f = play.heading, dx = (c.x - h.x) * near * .35, dz = (c.z - h.z) * near * .35, on = clamp(dx * f.x + dz * f.z, -1, 6), off = clamp(dz * f.x - dx * f.z, -.9, .9); l.set(h.x + f.x * on - f.z * off, h.y + .4, h.z + f.z * on + f.x * off); return 9; },
   snap(p, l) { sideOn(5.9, 1.5, 1.75, p); const g = golfer.root.position, h = play.head.p, k = clamp(Math.hypot(h.x - g.x, h.z - g.z) - 1.2, 0, 2.6) * .42; l.copy(g).addScaledVector(side, .55).addScaledVector(dir, .45 + k); l.y += 1.25; return 9; },
@@ -1349,8 +1437,11 @@ const ui = {
   hush() { $('bubble').classList.remove('on'); },
   shout(big, small = '', s = 1.6) { const el = $('shout'); el.classList.remove('on'); el.textContent = big; el.classList.toggle('long', big.length > 14); if (small) { const n = document.createElement('small'); n.textContent = small; el.append(n); } void el.offsetWidth; el.classList.add('on'); this.shoutEnd = clock.t + s; },
   score() { $('shotsTaken').firstElementChild.textContent = play.strokes; $('shotsTaken').lastElementChild.textContent = play.strokes === 1 ? 'stroke' : 'strokes'; },
-  hole() { const h = play.hole; $('hole').firstElementChild.textContent = `Hole ${play.index + 1}`; $('hole').lastElementChild.textContent = `Par ${h.par}`; $('wind').hidden = !h.wind; if (h.wind) $('wind').lastElementChild.innerHTML = Math.round(Math.hypot(...h.wind) * 8) + '<small> mph</small>'; this.score(); },
-  aiming(on) { for (const id of ['meter', 'clubs', 'hint']) $(id).hidden = !on; if (on) { $('hint').hidden = arm.on || store.swung >= 3; } $('grip').hidden = !on || !arm.on; $('armToggle').hidden = !on || !arm.possible; if (!on) $('reach').hidden = true; },
+  points() { $('points').firstElementChild.textContent = banked() + play.goats; },
+  /* a little number that floats up from whoever was hit */
+  pop(text, at, gold) { const el = document.createElement('div'); _p.copy(at).project(camera); if (_p.z > 1) return; el.className = gold ? 'pop gold' : 'pop'; el.textContent = text; el.style.left = clamp((_p.x + 1) / 2 * stage.w, 40, stage.w - 40) + 'px'; el.style.top = clamp((1 - _p.y) / 2 * stage.h, 120, stage.h - 160) + 'px'; $('hud').append(el); setTimeout(() => el.remove(), 1300); },
+  hole() { const h = play.hole; $('hole').firstElementChild.textContent = `Hole ${play.index + 1}`; $('hole').lastElementChild.textContent = `Par ${h.par}`; if (h.wind) $('wind').lastElementChild.innerHTML = Math.round(Math.hypot(...h.wind) * 8) + '<small> mph</small>'; this.score(); this.points(); },
+  aiming(on) { for (const id of ['meter', 'clubs', 'hint']) $(id).hidden = !on; if (on) { $('hint').hidden = arm.on || store.swung >= 3; } $('wind').hidden = !on || !play.hole.wind; $('grip').hidden = !on || !arm.on; $('armToggle').hidden = !on || !arm.possible; if (!on) $('reach').hidden = true; },
   frame() {
     if (clock.t > this.bubbleEnd) this.hush(); if (clock.t > this.shoutEnd) $('shout').classList.remove('on');
     const pin = $('pin'), show = play.phase === 'aim' || play.phase === 'watch' && play.view === 'follow'; pin.hidden = !show; if (!show) return;
@@ -1368,7 +1459,7 @@ const maxReach = () => play.kind === 'putt' ? SHOTS.putt.max * SURFACES.green.dr
 const powerFor = d => play.kind === 'putt' ? (d + .8) / maxReach() : d * (play.kind === 'chip' ? .84 : .87) / maxReach();
 const ICON = { on: '<svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9c1.500 1.7 1.5 4.3 0 6M18.800 6.200c3 3.3 3 8.3 0 11.6"/></svg>', off: '<svg viewBox="0 0 24 24" fill="none" stroke="#12331f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/></svg>' };
 const paintMute = () => { sound.muted = store.muted; for (const id of ['mute', 'mute2']) { $(id).innerHTML = store.muted ? ICON.off : ICON.on; $(id).setAttribute('aria-label', store.muted ? 'Turn sound on' : 'Turn sound off'); } };
-function paintArm() { $('armTitle').hidden = $('armToggle').hidden = !arm.possible; if (play.phase !== 'aim') $('armToggle').hidden = true; $('armTitle').textContent = arm.on ? 'Arm swing is on' : 'Swing with your arm'; $('armToggle').lastElementChild.textContent = arm.on ? 'Use thumb' : 'Use arm'; if (play.phase === 'aim') ui.aiming(true); }
+function paintArm() { $('armTitle').hidden = $('armToggle').hidden = !arm.possible; if (play.phase !== 'aim') $('armToggle').hidden = true; $('armTitle').textContent = arm.on ? 'Arm swing on' : 'Arm swing'; $('armToggle').lastElementChild.textContent = arm.on ? 'Use thumb' : 'Use arm'; if (play.phase === 'aim') ui.aiming(true); }
 function choose(kind) { play.kind = kind; for (const b of $('clubs').children) { b.setAttribute('aria-checked', b.dataset.kind === kind); const now = play.kind; play.kind = b.dataset.kind; b.lastElementChild.textContent = Math.round(maxReach()) + ' yd'; play.kind = now; } }
 $('clubs').innerHTML = Object.entries(SHOTS).map(([k, s]) => `<button role="radio" data-kind="${k}">${s.label}<small></small></button>`).join('');
 $('clubs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && play.phase === 'aim') { sound.ui(); choose(b.dataset.kind); } });
@@ -1389,7 +1480,7 @@ const MOST = 10;
 const RESULT = d => JOKES.score[Math.max(d, -4)] || JOKES.worse;
 const versus = d => d === 0 ? 'Level par' : `${Math.abs(d)} ${d < 0 ? 'under' : 'over'} par`;
 function tee(index) {
-  const hole = HOLES[index]; Object.assign(play, { index, hole, strokes: 0, first: true, kind: 'full' }); play.land = world.build(hole); play.wind.set(hole.wind ? hole.wind[0] : 0, 0, hole.wind ? -hole.wind[1] : 0);
+  const hole = HOLES[index]; Object.assign(play, { index, hole, strokes: 0, goats: 0, chain: 0, first: true, kind: 'full' }); play.land = world.build(hole); play.wind.set(hole.wind ? hole.wind[0] : 0, 0, hole.wind ? -hole.wind[1] : 0);
   const b = play.head; b.p.set(0, play.land.height(0, 0) + HEAD, 0); b.dry.copy(b.p); b.mode = 'rest'; b.v.set(0, 0, 0); loose.visible = false; glue(hole.club); golfer.wear(play.land.setting.dress); play.pellet.live = false;
 }
 function glue(kind) { for (const k in heads) heads[k].visible = k === kind; Object.values(heads).forEach(m => { golfer.club.mount.add(m); m.position.set(0, .06, 0); m.scale.setScalar(1 / TALL); }); stick.attached = true; stick.kind = kind; }
@@ -1399,7 +1490,7 @@ async function playHole(index) {
   play.phase = 'load'; await wipe(true); $('hud').hidden = false; $('title').hidden = $('card').hidden = true; ui.aiming(false); ui.hush(); $('shout').classList.remove('on');
   tee(index); herd.populate(play.land); ui.hole(); address(); golfer.snapTo('address'); pill.visible = true; pill.position.set(.02, play.land.height(0, 0) + .12, -.3);
   play.phase = 'fly'; look('fly', true); await wipe(false);
-  ui.shout(play.hole.name, `Hole ${index + 1}, par ${play.hole.par}, ${Math.round(play.land.length)} yards`, 3.4); await clock.sleep(1.3, true); ui.say(play.hole.repair, 5); await clock.sleep(3.3, true);
+  ui.shout(play.hole.name, `${play.hole.place}\nPar ${play.hole.par}, ${Math.round(play.land.length)} yards`, 3.4); await clock.sleep(1.3, true); ui.say(play.hole.repair, 5); await clock.sleep(3.3, true);
   $('shout').classList.remove('on');
 
   for (;;) {
@@ -1425,10 +1516,10 @@ async function readyShot() {
   const shot = await clock.until(() => swing.released); play.phase = 'watch'; play.aim = shot.aim; store.swung++; ui.aiming(false); return shot;
 }
 async function hit({ power, kind, aim }) {
-  const b = play.head, land = play.land, lie = lieHere(); play.strokes++; ui.score(); address(); golfer.swing(); sound.whoosh(power); await clock.until(() => !golfer.strike || golfer.strike.hit);
+  const b = play.head, land = play.land, lie = lieHere(); play.strokes++; play.chain = 0; ui.score(); address(); golfer.swing(); sound.whoosh(power); await clock.until(() => !golfer.strike || golfer.strike.hit);
   const from = b.p.clone(); b.dry.copy(from); b.age = 0; b.leaf = null; launch(kind, power, aim, lie, play.land.gravity, b.v); play.heading.set(Math.sin(aim), 0, -Math.cos(aim)); b.spin.set(Math.random() - .5, (Math.random() - .5) * .8, Math.random() - .5).normalize().multiplyScalar(kind === 'putt' ? 0 : 9 + power * 12);
   if (play.first) await breakClub(b, power, kind); else { sound.hit(power); buzz(20); if (kind !== 'putt') bits.burst(b.p, { n: 12, colours: turf(lie), speed: 3, up: 4 }); }
-  b.mode = kind === 'putt' ? 'roll' : 'air'; look('follow'); herd.alarm(b.p, 5); await clock.sleep(.25);
+  b.mode = kind === 'putt' ? 'roll' : 'air'; look('follow'); herd.alarm(b.p, 3); await clock.sleep(.25);
   await clock.until(() => !['air', 'roll'].includes(b.mode)); if (b.mode === 'rest') await clock.sleep(.35, true);
 }
 const turf = lie => lie === 'sand' ? [play.land.setting.ground.sand] : play.land.setting.bits;
@@ -1457,33 +1548,35 @@ async function celebrate() {
   const over = play.strokes - play.hole.par, c = play.land.cup, d = play.heading; play.phase = 'party'; ui.bubbleEnd = 0; sound.sunk(over <= 0); buzz([30, 40, 30]); look('cup'); lens.t = clock.t; const a = Math.atan2(d.x, d.z);
   bits.burst(v3(c.x, c.y + .4, c.z), { n: 90, colours: ['#e23a2e', '#ffc934', '#ffffff', '#35a7c4', '#ff8fa3'], speed: 4, up: 11, life: 2.6, size: .13, pull: 4.5, spread: 1 }); herd.party(over <= 1 ? 4.5 : 2); await clock.sleep(.35);
   golfer.root.position.set(c.x - 2.3, 0, c.z - .9); golfer.root.position.y = play.land.height(c.x - 2.3, c.z - .9); golfer.root.rotation.set(0, .55, 0); golfer.snapTo(over <= 1 ? 'cheer' : 'slump');
-  ui.shout(play.strokes === 1 ? JOKES.ace[0] : RESULT(over), play.strokes === 1 ? JOKES.ace[1] : `${play.strokes} strokes, ${versus(over).toLowerCase()}`, 3.2); await clock.sleep(3.1, true);
-  store.round.scores[play.index] = play.strokes; store.round.next = play.index + 1; keep(); scorecard(pick(JOKES[over < 0 ? 'good' : over < 2 ? 'ok' : 'bad'])); play.phase = 'card';
+  const golf = golfPoints(play.strokes, play.hole.par); ui.shout(play.strokes === 1 ? JOKES.ace : RESULT(over), `${play.strokes === 1 ? 'One stroke' : play.strokes + ' strokes'}, ${versus(over).toLowerCase()}\n${golf} for golf${play.goats ? ` + ${play.goats} in goats` : ', nothing in goats'}`, 3.6); await clock.sleep(3.5, true);
+  store.round.scores[play.index] = play.strokes; (store.round.goats ||= [])[play.index] = play.goats; play.goats = 0; ui.points(); store.round.next = play.index + 1; keep(); scorecard(pick(JOKES[over < 0 ? 'good' : over < 2 ? 'ok' : 'bad'])); play.phase = 'card';
 }
-const total = s => s.reduce((a, b) => a + b, 0), parTo = n => total(HOLES.slice(0, n).map(h => h.par));
+const banked = () => total(store.round.scores.map((n, i) => golfPoints(n, HOLES[i].par) + (store.round.goats?.[i] || 0))), total = s => s.reduce((a, b) => a + b, 0), parTo = n => total(HOLES.slice(0, n).map(h => h.par));
 function scorecard(note) {
-  const s = store.round.scores, n = s.length, done = n >= HOLES.length, card = $('card'), over = total(s) - parTo(n), best = done && (store.best === null || total(s) < store.best); if (best) { store.best = total(s); keep(); }
-  const rank = JOKES.rank.find(([most]) => over <= most)[1];
+  const s = store.round.scores, n = s.length, done = n >= HOLES.length, card = $('card'), goats = store.round.goats || [], points = banked(), over = total(s) - parTo(n), best = done && points > (store.record ?? 0); if (best) { store.record = points; keep(); }
+  const rank = JOKES.rank.find(([least]) => points >= least)[1];
   card.querySelector('h2').textContent = done ? rank : versus(s[n - 1] - HOLES[n - 1].par); card.querySelector('.note').textContent = `${best ? JOKES.best : ''}“${note}”`;
-  card.querySelector('.boxes').innerHTML = HOLES.map((_, i) => `<div class="h">${i + 1}</div>`).join('') + HOLES.map(h => `<div class="p">${h.par}</div>`).join('') + HOLES.map((h, i) => `<div class="s ${s[i] === undefined ? '' : s[i] < h.par ? 'under' : s[i] > h.par ? 'over' : ''}">${s[i] ?? '&nbsp;'}</div>`).join('');
-  card.querySelector('.sum').innerHTML = [[total(s), 'strokes'], [over > 0 ? '+' + over : over || 'E', 'to par'], ...(store.best !== null ? [[store.best, 'best round']] : [])].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
-  $('next').textContent = done ? 'Play again' : 'Next hole'; $('copy').hidden = !done; card.hidden = false; if (done) sound.fanfare();
+  card.querySelector('.boxes').innerHTML = HOLES.map((_, i) => `<div class="h">${i + 1}</div>`).join('') + HOLES.map(h => `<div class="p">${h.par}</div>`).join('') + HOLES.map((h, i) => `<div class="s ${s[i] === undefined ? '' : s[i] < h.par ? 'under' : s[i] > h.par ? 'over' : ''}">${s[i] ?? '&nbsp;'}</div>`).join('') + HOLES.map((h, i) => `<div class="g">${goats[i] || (i < n ? 0 : '&nbsp;')}</div>`).join('');
+  card.querySelector('.sum').innerHTML = [[points, 'points'], [over > 0 ? '+' + over : over || 'E', 'to par'], ...(store.record ? [[store.record, 'best']] : [])].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  card.querySelector('.advert').textContent = JOKES.sponsor[(n - 1) % JOKES.sponsor.length]; $('next').textContent = done ? 'Collect your prize' : 'Next hole'; $('copy').hidden = !done; card.hidden = false; if (done) sound.fanfare();
 }
 let nextPressed = false; $('next').addEventListener('click', () => { nextPressed = true; sound.ui(); });
 const copyText = async (text, button) => { const was = button.textContent; try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { button.textContent = 'Couldn’t copy here'; } setTimeout(() => button.textContent = was, 1600); };
-$('copy').addEventListener('click', () => { const s = store.round.scores, over = total(s) - parTo(9); copyText(`Old Goat Golf Club: ${total(s)} strokes (${over > 0 ? '+' + over : over || 'level'}), ${s.join(' ')}. My club broke nine times. A goat said I was “solid”.${LINK ? ' ' + LINK : ''}`, $('copy')); });
+$('copy').addEventListener('click', () => { const s = store.round.scores, over = total(s) - parTo(9); copyText(`TopGoat: ${banked()} points, ${total(store.round.goats)} of them from goats. ${total(s)} strokes (${over > 0 ? '+' + over : over || 'level'}). My club broke nine times. A goat said I was “solid”.${LINK ? ' ' + LINK : ''}`, $('copy')); });
 
+/* he finished. there is a prize */
+async function prize() { $('card').hidden = true; $('prize').hidden = false; sound.fanfare(); sound.bleat({ at: 1 }); let done = false; $('prizeDone').onclick = () => { done = true; sound.ui(); }; try { await clock.until(() => done); } finally { $('prize').hidden = true; } }
 async function round() {
   try {
-    for (;;) { while (store.round.next < HOLES.length) { await playHole(store.round.next); nextPressed = false; await clock.until(() => nextPressed); } store.round = { next: 0, scores: [] }; keep(); }
+    for (;;) { while (store.round.next < HOLES.length) { await playHole(store.round.next); nextPressed = false; await clock.until(() => nextPressed); } await prize(); store.round = fresh(); keep(); }
   } catch (e) { if (e !== QUIT) throw e; }
 }
 function title() {
-  clock.quit(); clock.slow = 1; thumb.id = null; play.phase = 'title'; $('hud').hidden = $('card').hidden = true; $('title').hidden = false; $('wipe').classList.remove('on'); bits.update(99);
+  clock.quit(); clock.slow = 1; thumb.id = null; play.phase = 'title'; $('hud').hidden = $('card').hidden = $('prize').hidden = true; $('title').hidden = false; $('wipe').classList.remove('on'); bits.update(99);
   tee(0); herd.pose(play.land); golfer.root.position.set(0, play.land.height(0, 0), 0); golfer.root.rotation.set(0, 0, 0); golfer.snapTo('lean'); pill.visible = false; look('title', true);
-  const n = store.round.next; $('start').textContent = n > 0 && n < HOLES.length ? `Continue hole ${n + 1}` : 'Tee off'; $('again').hidden = !(n > 0 && n < HOLES.length); $('start').hidden = $('extras').hidden = false; $('status').textContent = store.best !== null ? `Your best round: ${store.best}. The goats have framed it.` : JOKES.tagline; paintArm();
+  const n = store.round.next; $('start').textContent = n > 0 && n < HOLES.length ? `Continue hole ${n + 1}` : 'Tee off'; $('again').hidden = !(n > 0 && n < HOLES.length); $('start').hidden = $('extras').hidden = false; $('status').textContent = store.record ? `Your best round: ${store.record} points. The goats have framed it.` : JOKES.tagline; paintArm();
 }
-const begin = fresh => { sound.wake(); sound.bleat(); if (fresh || store.round.next >= HOLES.length) { store.round = { next: 0, scores: [] }; keep(); } if (store.arm && !arm.on) arm.enable().then(paintArm); round(); };
+const begin = anew => { sound.wake(); sound.bleat(); if (anew || store.round.next >= HOLES.length) { store.round = fresh(); keep(); } if (store.arm && !arm.on) arm.enable().then(paintArm); round(); };
 $('start').addEventListener('click', () => begin(false)); $('again').addEventListener('click', () => begin(true)); $('leave').addEventListener('click', () => { sound.ui(); title(); });
 
 /* Sharing: the code is drawn from the address this copy is being played at, so it is right wherever the game is hosted.
@@ -1504,18 +1597,23 @@ $('invite').addEventListener('click', () => { sound.ui(); $('share').hidden = fa
 /* ───────────── things that knock into things ───────────── */
 function told(what, data) {
   const b = play.head, p = b.p;
-  if (what === 'bounce') { const k = clamp(data.hard / 26); sound.thud(k, data.surface === SURFACES.sand); if (k > .12) { bits.burst(p, { n: 4 + k * 14 | 0, colours: turf(data.surface === SURFACES.sand && 'sand'), speed: 2 + k * 3, up: 2 + k * 5 }); herd.alarm(p, 6.5); } b.spin.multiplyScalar(.55); }
+  if (what === 'bounce') { const k = clamp(data.hard / 26); sound.thud(k, data.surface === SURFACES.sand); if (k > .12) { bits.burst(p, { n: 4 + k * 14 | 0, colours: turf(data.surface === SURFACES.sand && 'sand'), speed: 2 + k * 3, up: 2 + k * 5 }); herd.alarm(p, 3); } b.spin.multiplyScalar(.55); }
   else if (what === 'splash') { sound.splash(); bits.burst(p, { n: 46, colours: ['#ffffff', '#bfeaf5', '#35a7c4'], speed: 3.5, up: 9, size: .1 }); loose.visible = false; }
   else if (what === 'leaves') { sound.leaves(); bits.burst(p, { n: 16, colours: ['#5da84e', '#9ad05a', '#2f7a43'], speed: 2.5, up: 1, pull: 4, life: 1.6 }); }
   else if (what === 'knock') sound.wood(); else if (what === 'pole') { sound.pole(); ui.shout('Clang!', '', .8); } else if (what === 'lip') { sound.tap(); ui.say(JOKES.lip); }
-  else if (what === 'giant') { sound.wood(); const g = herd.goats.find(q => q.role === 'giant'); if (g && !g.cool) { g.cool = g.wait = 1.6; sound.bleat({ size: 3.2, vol: .5, long: 1.4 }); lens.shake = .8; ui.say(JOKES.giant); } }
+  else if (what === 'giant') { sound.wood(); const g = herd.goats.find(q => q.role === 'giant'); if (g && !g.cool) { g.cool = g.wait = 1.6; sound.bleat({ size: 3.2, vol: .5, long: 1.4 }); lens.shake = .8; ui.say(JOKES.giant); award('giant', p); } }
+}
+/* goats pay out, and pay more the more of them one swing collects */
+function award(role, at) {
+  const n = Math.min(POINTS.chain, ++play.chain), won = POINTS.goat[role] * n; play.goats += won; ui.points(); ui.pop('+' + won, at, role === 'golden' || n > 2); sound.score(n);
+  if (n > 1) ui.shout(JOKES.chain[n], `×${n}`, 1); return n;
 }
 function meetGoat(b) {
   if (b.mode === 'roll' && Math.hypot(b.v.x, b.v.z) < 1.2) return; const q = herd.bump(b.p); if (!q) return;
-  const flat = Math.hypot(b.v.x, b.v.z), c = play.land.cup; b.mode = 'air'; bits.burst(b.p, { n: 8, colours: ['#fffaf0', '#ffc934'], speed: 3, up: 4 });
+  const flat = Math.hypot(b.v.x, b.v.z), c = play.land.cup, soft = Math.sqrt(play.land.gravity / EARTH), chained = award(q.role, b.p) > 1; b.mode = 'air'; bits.burst(b.p, { n: 8, colours: ['#fffaf0', '#ffc934'], speed: 3, up: 4 });
   if (q.role === 'golden') { const dx = c.x - b.p.x, dz = c.z - b.p.z, d = Math.hypot(dx, dz), reach = clamp(d - 3.5, 1.5, 95), v = Math.sqrt(reach * play.land.gravity / Math.sin(1.9)); b.v.set(dx / d * v * Math.cos(.95), v * Math.sin(.95), dz / d * v * Math.cos(.95)); sound.butt(.8); sound.fanfare(); ui.shout('G.O.A.T. assist!', '', 1.5); bits.burst(b.p, { n: 30, colours: ['#ffc934', '#fff3c4'], speed: 4, up: 7 }); }
-  else if (q.role === 'ram') { const k = 11 + Math.random() * 5, toward = Math.atan2(c.x - b.p.x, c.z - b.p.z), a = lerp(q.yaw, q.yaw + wrap(toward - q.yaw), .35) + (Math.random() - .5) * .5; b.v.set(Math.sin(a) * k, 6 + Math.random() * 3, Math.cos(a) * k); sound.butt(1.3); lens.shake = .6; ui.shout('Headbutt!', '', .9); q.act = 'graze'; q.cool = 3; q.wait = 3; }
-  else { const nx = (b.p.x - q.x) / (Math.hypot(b.p.x - q.x, b.p.z - q.z) || 1), nz = (b.p.z - q.z) / (Math.hypot(b.p.x - q.x, b.p.z - q.z) || 1), into = b.v.x * nx + b.v.z * nz; b.v.x = (b.v.x - 1.7 * Math.min(0, into) * nx) * .55 + nx * 2.5; b.v.z = (b.v.z - 1.7 * Math.min(0, into) * nz) * .55 + nz * 2.5; b.v.y = 3.5 + Math.min(4, flat * .15); sound.butt(q.role === 'driver' ? 1 : 1 / q.size); if (q.act !== 'float' && q.role !== 'driver') herd.scare(q, b.p); if (Math.random() < .6) ui.shout(pick(JOKES.bonk), '', .7); }
+  else if (q.role === 'ram') { const k = (11 + Math.random() * 5) * soft, toward = Math.atan2(c.x - b.p.x, c.z - b.p.z), a = lerp(q.yaw, q.yaw + wrap(toward - q.yaw), .35) + (Math.random() - .5) * .5; b.v.set(Math.sin(a) * k, (6 + Math.random() * 3) * soft, Math.cos(a) * k); sound.butt(1.3); lens.shake = .6; if (!chained) ui.shout('Headbutt!', '', .9); q.act = 'graze'; q.cool = 3; q.wait = 3; }
+  else { const nx = (b.p.x - q.x) / (Math.hypot(b.p.x - q.x, b.p.z - q.z) || 1), nz = (b.p.z - q.z) / (Math.hypot(b.p.x - q.x, b.p.z - q.z) || 1), into = b.v.x * nx + b.v.z * nz; b.v.x = (b.v.x - 1.7 * Math.min(0, into) * nx) * .55 + nx * 2.5; b.v.z = (b.v.z - 1.7 * Math.min(0, into) * nz) * .55 + nz * 2.5; b.v.y = (3.5 + Math.min(4, flat * .15)) * soft; sound.butt(q.role === 'driver' ? 1 : 1 / q.size); if (['graze', 'gallery', 'cross'].includes(q.role)) herd.scare(q, b.p); if (!chained && Math.random() < .6) ui.shout(pick(JOKES.bonk), '', .7); }
 }
 
 /* ───────────── frame ───────────── */
@@ -1562,9 +1660,9 @@ function advance(real) {
   golfer.update(slow); world_step(slow);
   if (play.phase === 'title') stare.copy(camera.position); else if (play.phase === 'party' || play.phase === 'card') stare.copy(golfer.root.position).y += 1.6; else stare.copy(b.p);
   world.drive(slow, clock.t); if (land.setting.coconuts && herd.caddie.speed > .8 && herd.caddie.act === 'wait' && (coconut -= dt) < 0) { coconut = .24; sound.clop(); }
-  herd.update(slow, clock.t, { at: stare, live: play.phase === 'watch' && (b.mode === 'air' || b.mode === 'roll'), still: play.phase === 'aim' ? b.p : null }); bits.update(slow); world.update(dt, clock.t, play.wind);
+  herd.update(slow, clock.t, { at: stare, live: play.phase === 'watch' && (b.mode === 'air' || b.mode === 'roll'), nosy: play.phase === 'watch' && (b.mode === 'air' || b.mode === 'roll') && play.kind !== 'putt', still: play.phase === 'aim' ? b.p : null }); bits.update(slow); world.update(dt, clock.t, play.wind);
   film(clock.slow < .5 ? dt : slow); if (play.phase === 'aim') world.clearView(camera.position, b.p); else if (play.phase === 'party') world.clearView(camera.position, land.cup);
-  blobs.clear(); herd.draw(land); const g = golfer.root.position; shadow(land, g.x, g.y, g.z, .52, .52); if (loose.visible && b.mode !== 'sunk') shadow(land, loose.position.x, loose.position.y - HEAD, loose.position.z, .3, .3); if (pill.visible) shadow(land, pill.position.x, pill.position.y - .1, pill.position.z, .13, .13); if (world.vehicle) { const { position: v, rotation } = world.vehicle.body, { r } = world.vehicle.spec; shadow(land, v.x, v.y, v.z, r * .9, r * 1.4, rotation.y); } blobs.done();
+  blobs.clear(); herd.draw(land); const g = golfer.root.position; shadow(land, g.x, g.y, g.z, .52, .52); if (loose.visible && b.mode !== 'sunk') shadow(land, loose.position.x, loose.position.y - HEAD, loose.position.z, .3, .3); if (pill.visible) shadow(land, pill.position.x, pill.position.y - .1, pill.position.z, .13, .13); for (const { body: { position: v, rotation }, spec: { r } } of world.traffic) shadow(land, v.x, v.y, v.z, r * .9, r * 1.4, rotation.y); blobs.done();
   airLight.intensity = land.setting.light.ambient * (play.view === 'snap' || play.view === 'ruling' ? 1.32 : 1);
   previews(); ui.frame(); if (!$('grip').hidden) $('grip').firstElementChild.textContent = { off: 'Hold to swing', settle: 'Keep still…', back: 'Swing!', down: 'Swing!' }[arm.stage]; if (play.phase !== 'title') sound.ambience(dt, land.setting.sounds);
 }
@@ -1576,7 +1674,7 @@ document.addEventListener('gesturestart', e => e.preventDefault()); document.add
 
 paintMute(); setLevel(0); title(); requestAnimationFrame(frame); window.claude?.hot?.snapshot?.(() => store);
 document.fonts?.load('700 40px Rubik').catch(() => {});
-window.oldGoat = { sound, scorecard, powerFor, play, golfer, herd, arm, swing, store, clock, world, lens, advance, renderer, scene, camera, stop() { running = false; }, start() { running = true; then = 0; requestAnimationFrame(frame); } };   // for tinkering in the console
+window.topGoat = { sound, scorecard, powerFor, play, golfer, herd, arm, swing, store, clock, world, lens, advance, renderer, scene, camera, stop() { running = false; }, start() { running = true; then = 0; requestAnimationFrame(frame); } };   // for tinkering in the console
 </script>
 </body>
 </html>
