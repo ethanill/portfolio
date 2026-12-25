@@ -128,7 +128,8 @@ p{margin:0}
 #title{display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(5vh,20px) 14px 16px}
 #title h1{font-size:clamp(56px,min(26vw,17vh),150px);line-height:.78;color:#fff;
   text-shadow:0 5px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 -4px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 11px 0 rgba(18,51,31,.3)}
-#title h1 span{display:block;font-size:.5em;margin-top:.24em}
+/* once the course is up, the letters in the scene take over; this one stays for screen readers */
+#title.live h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #title .sponsor{padding:7px 14px;border-radius:12px;background:var(--cheese);color:var(--ink);font-size:15px;line-height:1.3;text-shadow:none;transform:rotate(-1deg);box-shadow:0 3px 0 rgba(18,51,31,.28);max-width:300px;text-wrap:balance}
 #title .foot{margin-top:auto;display:grid;gap:12px;justify-items:center;width:100%}
 #title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -140,7 +141,7 @@ p{margin:0}
 @media (max-height:520px) and (orientation:landscape){#title{width:54%;padding:16px 10px 16px 22px}#title h1{font-size:min(12.5vw,92px)}#title .press{min-height:56px}#title .press.quiet{padding:0 12px;font-size:17px;min-height:44px}#title .foot{gap:8px}}
 </style>
 <section class="layer" id="title">
-  <h1>TopGoat<span>Cornwall</span></h1>
+  <h1>TopGoat</h1>
   <div class="foot">
     <p id="status">Putting the kettle on…</p>
     <button class="press" id="start" hidden>Tee off</button>
@@ -311,6 +312,9 @@ const HOLES = [
     repair: 'The Golden Goat club. It has never broken. Nobody has ever swung it.', oops: 'It has ceased to be a club', lunch: 'That ball isn’t resting. That is an ex-ball.',
     heckles: ['What is the airspeed of an unladen goat?', 'Nobody expected that shot. Nobody.', 'It’s only a model goat.', 'You must answer me these questions three. One: what was that?'], lost: 'It’s gone to meet its maker. One extra stroke.', wet: 'A goat in the water handed it back. That’s no basis for a system of golf. One extra stroke.' },
 ];
+/* the title screen is a place too: a clifftop at sundown, with room for some very large letters */
+SETTINGS.glory = { ...SETTINGS.village, sky: { top: '#2a1f63', low: '#ff9f58', disc: [0, .07, -1], rays: .6 }, light: { sun: '#ffdca6', k: .72, sky: '#d9c4ee', soil: '#b98f6c', ambient: .6 }, ground: { ...SETTINGS.village.ground, rough: ['#6fa844', '#54893a'], fair: ['#a5c955', '#94ba4b'], shore: '#b8936a', deep: '#5b3f78', water: '#a85f86' }, near: .3 };
+const TITLE = { name: 'TopGoat', setting: 'glory', coast: true, par: 1, club: 'driver', seed: 5, rise: [[-40, 9], [36, 9], [80, 5]], path: [[0, 0], [0, 52]], width: 22, green: [0, 52, 9, 8], cup: [0, 0], tilt: [0, 0], sand: [], landmarks: [['enginehouse', -60, 88], ['church', 64, 84]], giants: [[-34, 60, 12, .95], [35, 62, 13, -.95]], show: 'marquee' };
 const crowdAt = i => 64 + i * 17;                           // ordinary goats on hole i, before the specialists
 
 /* ───────────── points: tidy golf pays, and so do goats ─────────────
@@ -1054,12 +1058,78 @@ const SHOWS = {
   },
 };
 
+/* ───────────── the title: seven letters, a plinth and a goat with ambitions ─────────────
+   Outlines of the letters are Grenze Gotisch Black (SIL Open Font License 1.1), 1000 units to the em: [advance, path]. made by glyphs.py */
+const GLYPHS = {
+  T: [498, 'M486 518Q467 510 442 501Q417 492 394 486Q370 480 353 480L343 480L343 167Q343 161 336 146Q328 130 318 111Q328 109 340 109L463 109L463 15Q444 10 418 6Q393 1 368 -3Q343 -7 324 -9Q306 -11 301 -11Q220 -11 166 20Q111 51 84 114Q57 177 57 272Q57 305 64 345Q72 385 84 415Q100 434 129 455Q158 476 190 492L200 496L198 502L9 522L28 641Q101 631 168 622Q236 612 286 606Q335 600 355 600Q370 600 391 604Q412 608 438 614Q465 620 494 626L505 615L486 518M256 477Q247 458 242 426Q238 394 236 352Q235 311 235 266Q235 214 246 179Q258 144 282 127Q285 124 289 122L289 492Q284 494 279 495Q277 495 276 496Q263 494 256 477'],
+  o: [499, 'M87 41Q24 94 24 207Q24 251 32 294Q40 338 50 360Q60 372 86 391Q112 410 143 428Q174 447 200 460Q227 473 239 473Q356 473 416 416Q475 359 475 254Q475 204 467 162Q459 120 449 97Q439 85 414 67Q389 49 358 31Q328 13 302 0Q276 -12 265 -12Q150 -12 87 41M276 69Q284 72 291 76L298 79Q302 102 306 140Q309 178 309 239Q309 279 302 315Q296 351 280 374Q264 397 235 397Q230 397 225 396Q220 396 214 394Q204 390 197 344Q190 297 190 222Q190 159 202 125Q213 91 230 78Q248 65 265 65Q268 66 276 69'],
+  p: [497, 'M392 446Q431 418 452 368Q473 317 473 248Q473 203 465 162Q457 120 447 97Q437 85 412 67Q386 49 356 31Q325 13 299 0Q273 -12 262 -12Q258 -12 244 -10Q231 -9 212 -6L212 -85L255 -100L255 -163Q241 -166 216 -170Q191 -174 164 -178Q137 -181 116 -183Q95 -185 89 -185Q86 -185 76 -176Q67 -168 58 -158Q50 -148 50 -144L57 34L57 373L15 388L15 451Q28 453 51 456Q74 460 99 464Q124 468 143 470Q162 473 168 473Q172 473 181 464Q190 455 198 445Q207 435 207 431L207 406Q220 417 240 432Q261 448 278 460Q295 473 297 473Q352 473 392 446M255 360Q245 356 233 350L213 340L213 93Q224 85 238 76Q253 68 266 64Q278 59 283 62Q290 67 295 87Q300 107 303 144Q306 180 306 234Q306 270 301 300Q296 330 287 348Q278 365 267 365Q265 365 255 360'],
+  G: [555, 'M204 458Q201 426 200 390Q199 355 199 309Q199 260 202 229Q204 198 210 181Q217 164 229 155Q236 148 247 143L247 562Q247 570 252 586Q257 602 264 622Q269 623 274 624Q278 625 284 625Q304 625 330 624Q355 622 384 620Q414 617 446 613Q478 609 512 603L499 395L418 395L403 516Q387 522 366 526Q344 530 322 532Q311 533 301 533L301 165Q301 159 294 144Q290 137 287 130Q300 126 315 123Q351 115 379 114Q381 126 382 138L384 162Q385 174 386 186Q386 198 386 209L322 222L343 341Q371 339 408 332Q446 326 478 317Q511 308 522 296Q524 277 524 254Q524 231 523 207Q522 183 520 161Q519 139 518 122Q516 104 514 95Q505 85 483 72Q461 58 432 44Q404 29 376 16Q349 4 328 -4Q308 -12 302 -12Q289 -12 260 -5Q230 2 196 13Q162 24 133 37Q104 50 92 61Q69 84 53 110Q37 137 29 174Q21 212 21 267Q21 340 30 387Q38 434 51 467Q67 486 98 510Q128 533 164 555L208 520Q206 489 204 458'],
+  a: [466, 'M92 8Q59 28 44 62Q28 96 28 136Q28 159 32 182Q37 206 44 231L259 255L259 296Q259 324 252 334Q244 345 218 346Q196 348 170 348Q143 348 117 347Q91 346 71 345L55 368L82 467Q112 470 148 472Q184 473 219 473Q254 473 280 468Q295 465 318 447Q340 429 362 404Q385 379 400 354Q415 330 415 315L415 87L457 72L457 9Q432 5 399 0Q366 -5 339 -8Q312 -12 304 -12Q301 -12 292 -4Q282 5 274 15Q265 25 265 29L265 53Q254 44 240 33Q219 15 202 2Q185 -12 181 -12Q126 -12 92 8M181 161Q179 151 179 142Q179 126 186 110Q192 93 208 93Q217 93 228 98Q239 102 252 110Q255 112 259 115L259 190L183 171Q181 166 181 161'],
+  t: [346, 'M132 -2Q118 9 104 24Q90 40 80 56Q71 72 71 84L71 380L-2 380L-2 438L71 465L169 580Q180 581 196 576Q211 570 227 565L227 459L328 459L328 378L227 378L227 126Q227 104 233 96Q239 89 249 89L340 83L340 8Q316 5 286 2Q257 -2 229 -5Q201 -8 180 -10Q159 -12 153 -12Q145 -12 132 -2'],
+};
+const letterShapes = path => { const p = new THREE.ShapePath(), k = v => v / 1000; for (const [, op, args] of path.matchAll(/([MLQC])([^MLQC]*)/g)) { const n = args.trim().split(/[ ,]+/).map(Number).map(k); p[{ M: 'moveTo', L: 'lineTo', Q: 'quadraticCurveTo', C: 'bezierCurveTo' }[op]](...n); } return p.toShapes(); };
+/* gold the way a sign painter does it: dark at the foot, a bright line where the horizon would be, and a gleam that wanders across */
+const goldLeaf = () => new THREE.ShaderMaterial({
+  uniforms: { uSweep: { value: -99 } }, vertexShader: `varying vec3 vN,vP,vW; void main(){ vN=normalize(normalMatrix*normal); vP=position; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `precision highp float; varying vec3 vN,vP,vW; uniform float uSweep; void main(){ vec3 n=normalize(vN); float y=vP.y;
+    vec3 c=mix(vec3(.78,.33,.04),vec3(1.,.74,.18),smoothstep(-.18,.34,y)); c=mix(c,vec3(1.,.98,.8),smoothstep(.335,.36,y)); c=mix(c,vec3(1.,.8,.24),smoothstep(.36,.62,y));
+    float lit=dot(n,normalize(vec3(-.5,.75,.25))); vec3 edge=lit>0.?mix(vec3(.95,.62,.14),vec3(1.,.99,.86),lit):mix(vec3(.8,.42,.08),vec3(.38,.12,.03),-lit); c=mix(edge,c,smoothstep(.86,.97,n.z));
+    float g=abs(vW.x+vW.y*.45-uSweep); c+=vec3(1.,.95,.8)*(smoothstep(1.3,.2,g)*.75+smoothstep(.35,.1,abs(g-1.9))*.4); gl_FragColor=vec4(c,1.); }`,
+});
+/* where the title camera ends up, and so how big the letters can be. the horizon always sits just above the middle of the screen */
+const billing = () => {
+  const wide = camera.aspect > 1, low = wide && stage.h <= 520, T = Math.tan(camera.fov * Math.PI / 360), x = low ? -3.9 : 0, eye = 1.5, z = wide ? 10.4 : 8.2, tip = -Math.atan(.07 * T), D = z + 25;
+  const top = eye + D * Math.tan(Math.atan(.95 * T) + tip), across = T * camera.aspect * D * 2, rows = wide ? ['TopGoat'] : ['Top', 'Goat'], ledge = low ? 1.1 : 1.6;
+  const size = Math.min(across * (wide ? .84 : .93) / (wide ? 3.36 : 1.87), (top - ledge) / (wide ? 1.4 : 1.95)); return { wide, x, z, eye, look: eye + Math.tan(tip) * z, rows, size, ledge, across };
+};
+SHOWS.marquee = (root, land) => {
+  const gold = goldLeaf(), ink = new THREE.MeshLambertMaterial({ color: '#2b1020', emissive: '#14060f' }), side = new THREE.MeshLambertMaterial({ color: '#c2352a', emissive: '#3a0d14' }), cast = {}, stone = new Group(), g = new Group(), y0 = land.height(0, -25); g.add(stone); root.add(g); world.cup.visible = false;
+  const own = (geo, mat) => { const m = new Mesh(geo, mat); m.userData.own = true; return m; };
+  const letter = ch => {
+    if (!cast[ch]) { const s = letterShapes(GLYPHS[ch][1]); cast[ch] = [new THREE.ExtrudeGeometry(s, { depth: .34, curveSegments: 4, bevelThickness: .012, bevelSize: .034, bevelSegments: 1 }).translate(0, 0, -.36), new THREE.ExtrudeGeometry(s, { depth: .05, curveSegments: 4, bevelThickness: .035, bevelSize: .02, bevelOffset: -.022, bevelSegments: 2 })]; }
+    const l = new Group(); l.add(new Mesh(cast[ch][0], [ink, side]), own(cast[ch][1], gold)); l.children[0].userData.own = true; g.add(l); return l;
+  };
+  const block = (w, h, d, y, z, c) => [box(), (p, i) => new Color(c).multiplyScalar(.93 + hash(Math.floor(p.x * 9), Math.floor(y * 7)) * .12).getStyle(), [0, y, z], [w, h, d]];
+  const steps = own(sculpt([block(1, .5, 1, .25, 0, '#8f8078'), block(.965, .34, .8, .67, -.02, '#a3948a'), block(.93, .3, .62, .99, -.04, '#b8a89c')]), CLAY); stone.add(steps);
+  /* a fire at each end */
+  const bowl = sculpt([[tube(.09, .16, 8), '#2b2a30', [0, 1.1, 0], [1, 2.2, 1]], [tube(.62, .3, 12), '#3a3840', [0, 2.35, 0], [1, .5, 1]], [ring(.62, .07, TAU, 16), '#55525c', [0, 2.6, 0], 1, [Math.PI / 2, 0, 0]], ...turnAbout(3, a => [tube(.06, .06, 5), '#2b2a30', [Math.sin(a) * .35, .35, Math.cos(a) * .35], [1, .9, 1], [Math.cos(a) * -.8, 0, Math.sin(a) * .8]])]), fires = [-1, 1].map(s => {
+    const f = new Group(), pot = own(bowl.clone(), CLAY); f.add(pot); f.tongues = [['#f2431c', .56, 2.1, 0, 0], ['#f2431c', .34, 1.3, -.3, .1], ['#f2431c', .34, 1.5, .3, -.05], ['#ff9326', .42, 1.5, .03, .22], ['#ff9326', .24, 1, -.24, .25], ['#ffe98a', .27, .95, .02, .42]].map(([c, r, h, x, z]) => { const m = own(new THREE.LatheGeometry([[0, 0], [.7, .06], [1, .22], [.86, .42], [.5, .66], [.18, .88], [0, 1]].map(([a, b]) => new THREE.Vector2(a * r, b * h)), 9), new THREE.MeshBasicMaterial({ color: c, fog: false })); m.position.set(x, 2.5, z); f.add(m); return m; }); f.side = s; g.add(f); return f;
+  });
+  const sparks = flock(new THREE.OctahedronGeometry(1), new THREE.MeshBasicMaterial({ fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), 360, root), live = []; sparks.mesh.renderOrder = 1; sparks.mesh.userData.own = true;
+  const DROP = .42, letters = []; let fit = null, shape = '', next = 2.9, cried = false;
+  /* measure up again whenever the screen changes shape */
+  const arrange = () => {
+    const now = `${stage.w}x${stage.h}`; if (now === shape) return; shape = now; fit = billing(); const { rows, size, ledge, wide, x } = fit; g.position.set(x, y0 - .15, -25);
+    if (letters.length !== 7 || letters.rows !== rows.length) { letters.forEach(l => g.remove(l.at)); letters.length = 0; letters.rows = rows.length; rows.forEach((row, r) => { [...row].forEach(ch => letters.push({ ch, r, at: letter(ch) })); }); }
+    const base = ledge + (wide ? .2 * size : 0); let longest = 0;
+    rows.forEach((row, r) => { const mine = letters.filter(l => l.r === r), long = mine.reduce((s, l) => s + GLYPHS[l.ch][0] / 1000, 0); let pen = -long / 2; longest = Math.max(longest, long); mine.forEach((l, i) => { l.x = pen * size; l.y = base + (rows.length - 1 - r) * .7 * size; l.at.scale.setScalar(size); l.lands = .5 + DROP + (wide ? i : r ? i : i + 4) * .17; pen += GLYPHS[l.ch][0] / 1000; }); });
+    stone.scale.set(longest * size + 2.6, ledge / 1.14 + (wide ? .2 * size / 1.14 : 0), size * .62 + 1.2); stone.position.z = -size * .31 - .45 - size * .06; fires.forEach(f => { f.scale.setScalar(wide ? 1.15 : .74); f.position.set(f.side * Math.min(longest * size / 2 + (wide ? .6 : 0), fit.across / 2 - 1.5), .1, 2.6); });
+    fit.top = { x: (wide ? .06 : 0) * size, y: base + (rows.length - 1) * .7 * size + .47 * size };
+  };
+  return (dt, t) => {
+    arrange(); const age = calm ? 99 : t - play.since, hero = herd.goats.find(q => q.role === 'hero'), last = .5 + DROP + 6 * .17, s = fit.size;
+    letters.forEach(l => { const k = (age - l.lands) / DROP, wob = k > 0 ? Math.exp(-k * 3.2) * Math.sin(k * 9) * .13 : 0; l.at.visible = k > -1; l.at.position.set(l.x, l.y + (k < 0 ? (1 - (k + 1) ** 2) * 34 : 0), 0); l.at.scale.set(s * (1 + wob * .4), s * (1 - wob), s); if (k >= 0 && !l.down) { l.down = true; if (!calm && k < 1) { lens.shake = .55; sound.thud(1.2); sound.boom(); bits.burst(v3(fit.x + l.x + GLYPHS[l.ch][0] / 2000 * s, y0 + l.y + .2, -24), { n: 16, colours: ['#d9c7b4', '#b8a89c', '#ffd98a'], speed: 5, up: 4, life: 1.1, size: .34, spread: s * .4 }); } } });
+    if (hero) {                                            // top goat
+      const k = (age - last - .5) / .5, up = smooth(1.5, 2.3, k); hero.x = fit.x + fit.top.x; hero.z = -25 - s * .12; hero.size = s * .3; hero.y = y0 - .15 + fit.top.y + (k < 0 ? (1 - Math.max(0, k + 1) ** 2) * 30 : 0); hero.rear = up * (.98 + Math.sin(t * 2.1) * .07); hero.yaw = Math.sin(t * .5) * .16 * up;
+      if (k > 0 && !cried) { cried = true; if (!calm) { lens.shake = .35; sound.bleat({ size: 2.4, vol: .4, long: 1 }); } }
+    }
+    gold.uniforms.uSweep.value = age < last ? -99 : -34 + ((age - last - .3) * 21) % 118;
+    fires.forEach((f, i) => { const on = smooth(last - .2, last + .5, age); f.tongues.forEach((m, j) => { const w = t * (7 + j * 2.3) + i * 4 + j; m.scale.set(on * (1 + Math.sin(w * 1.3) * .14), on * (1 + Math.sin(w) * .2 + Math.sin(w * 2.7) * .1), on); m.rotation.set(Math.sin(w * .6) * .09, 0, Math.cos(w * .7) * .16 - m.position.x * .5); }); });
+    if (!calm && age > next) {
+      next = age + (next < 4.4 ? .38 : 1.5 + Math.random() * 1.6); const D = 95, half = fit.across / (fit.z + 25) * D / 2, c = pick([['#ffd34d', '#fff3c4'], ['#ff6a4d', '#ffd0a0'], ['#8fe3ff', '#ffffff'], ['#ff8fd0', '#ffffff'], ['#b6ff8f', '#ffffff']]).map(h => new Color(h)), at = v3(fit.x + (Math.random() * 1.8 - .9) * half, y0 + D * (.2 + Math.random() * .3), fit.z - D);
+      for (let i = 0; i < 60 && live.length < 350; i++) { const a = Math.random() * TAU, b = Math.acos(2 * Math.random() - 1), v = 11 + Math.random() * 3; live.push({ p: at.clone(), v: v3(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)).multiplyScalar(v), t: 1.5 + Math.random() * .5, c: c[i % 2] }); }
+    }
+    sparks.clear(); for (let i = live.length; i--;) { const p = live[i]; p.t -= dt; if (p.t <= 0) { live.splice(i, 1); continue; } p.v.multiplyScalar(1 - dt * 1.7); p.v.y -= dt * 3.5; p.p.addScaledVector(p.v, dt); sparks.put(_m.compose(p.p, _q.identity(), _s.setScalar(.32 * Math.min(1, p.t * 1.4))), p.c); } sparks.done();
+  };
+};
+
 /* ───────────── light and air ───────────── */
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true, powerPreference: 'high-performance' });
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, .2, 1500);
 const sunLight = new THREE.DirectionalLight('#fff', 1), airLight = new THREE.HemisphereLight('#fff', '#8a6', .6);
 sunLight.position.copy(SUN); scene.add(sunLight, airLight); scene.fog = new THREE.Fog('#fff', 130, 620);
-const sheen = { uSun: { value: SUN }, uSunCol: { value: new Color() }, uSky: { value: new Color() }, uSoil: { value: new Color() }, uFog: { value: new Color() }, uTop: { value: new Color() }, uTime: { value: 0 }, uNight: { value: 0 }, uMist: { value: new THREE.Vector2(130, 620) } };
+const sheen = { uSun: { value: SUN }, uSunCol: { value: new Color() }, uSky: { value: new Color() }, uSoil: { value: new Color() }, uFog: { value: new Color() }, uTop: { value: new Color() }, uTime: { value: 0 }, uNight: { value: 0 }, uMist: { value: new THREE.Vector2(130, 620) }, uDisc: { value: v3() }, uRays: { value: 0 } };
 
 const grain = (() => {                                    // small tiling noise used by grass and water
   const n = 128, data = new Uint8Array(n * n * 4);
@@ -1109,7 +1179,9 @@ const waterMaterial = new THREE.ShaderMaterial({
 });
 const sky = new Mesh(new THREE.SphereGeometry(1200, 24, 12), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, uniforms: sheen, vertexShader: `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `precision highp float; varying vec3 vD; uniform vec3 uTop,uFog,uSun,uSunCol; uniform float uNight; void main(){ vec3 d=normalize(vD); float h=smoothstep(-.02,.52,d.y); float s=max(dot(d,normalize(vec3(-.42,.34,-.84))),0.); gl_FragColor=vec4(mix(uFog,uTop,pow(h,.7))+uSunCol*(pow(s,420.)*1.2+pow(s,14.)*.17*(1.-uNight)),1.); }`,
+  fragmentShader: `precision highp float; varying vec3 vD; uniform vec3 uTop,uFog,uDisc,uSunCol; uniform float uNight,uRays,uTime; void main(){ vec3 d=normalize(vD), e=normalize(uDisc); float h=smoothstep(-.02,.52,d.y), s=max(dot(d,e),0.); vec3 c=mix(uFog,uTop,pow(h,.7))+uSunCol*(pow(s,420.)*1.2+pow(s,14.)*.17*(1.-uNight));
+    if(uRays>0.){ vec2 q=d.xy-e.xy; float a=atan(q.x,q.y), r=length(q), w=.05+.03/(r+.1); c+=vec3(1.,.72,.38)*uRays*smoothstep(-w,w,sin(a*13.+uTime*.16))*exp(-r*1.5)*.75; c=mix(c,vec3(1.,.93,.68),smoothstep(.9915,.9928,s)); }
+    gl_FragColor=vec4(c,1.); }`,
 }));
 sky.renderOrder = -2; scene.add(sky);
 
@@ -1212,7 +1284,7 @@ function signTexture(text) {
 const world = {
   land: null, group: null, flag: null,
   build(hole) {
-    if (this.group) { scene.remove(this.group); this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.own) { o.geometry.dispose(); if (o.material.map && o.material.map !== piran) o.material.map.dispose(); if (o.material !== CLAY && o.material !== terrainMaterial && o.material !== waterMaterial) o.material.dispose(); } }); terrainMaterial.uniforms.uMask.value?.dispose(); }
+    if (this.group) { scene.remove(this.group); this.group.traverse(o => { o.geometry?.dispose(); /* shared models too: they go back on the graphics chip when next drawn */ if (o.isInstancedMesh) o.dispose(); if (o.userData.own) { for (const m of [o.material].flat()) { if (m.map && m.map !== piran) m.map.dispose(); if (m !== CLAY && m !== terrainMaterial && m !== waterMaterial) m.dispose(); } } }); terrainMaterial.uniforms.uMask.value?.dispose(); }
     const land = this.land = survey(hole), root = this.group = new Group(), r = land.rand; scene.add(root);
     const own = (geo, mat, parent = root) => { const m = new Mesh(geo, mat); m.userData.own = true; parent.add(m); return m; };
     const { sky: S, light: L, ground: G, grows, weather: falling } = land.setting, b = land.box, { W, grid } = land;
@@ -1221,7 +1293,7 @@ const world = {
     sunLight.color.set(L.sun); sunLight.intensity = L.k; airLight.color.set(L.sky); airLight.groundColor.set(L.soil); airLight.intensity = L.ambient; scene.fog.color.set(S.low);
     sheen.uSunCol.value.set(L.sun).multiplyScalar(L.k); sheen.uSky.value.set(L.sky).multiplyScalar(L.ambient); sheen.uSoil.value.set(L.soil).multiplyScalar(L.ambient); sheen.uFog.value.set(S.low); sheen.uTop.value.set(S.top); sheen.uNight.value = S.stars ? 1 : 0;
     horizon.group.position.set(b.x + b.nx * b.cell / 2, 0, b.z + b.nz * b.cell / 2); horizon.layers.around.visible = !!S.near; horizon.layers.ahead.visible = !!S.near && !hole.coast; if (S.near) horizon.near.color.set(S.near);
-    sheen.uMist.value.set(...(land.setting.mist || [130, 620])); scene.fog.near = sheen.uMist.value.x; scene.fog.far = sheen.uMist.value.y; seaTop.visible = !!S.sea; seaTop.position.y = S.sea || 0; horizon.clouds.visible = !!S.clouds; horizon.stars.visible = !!S.stars; weather.set(falling);
+    sheen.uMist.value.set(...(land.setting.mist || [130, 620])); scene.fog.near = sheen.uMist.value.x; scene.fog.far = sheen.uMist.value.y; sheen.uDisc.value.set(...(S.disc || [-.42, .34, -.84])); sheen.uRays.value = S.rays || 0; seaTop.visible = !!S.sea; seaTop.position.y = S.sea || 0; horizon.clouds.visible = !!S.clouds; horizon.stars.visible = !!S.stars; weather.set(falling);
 
     /* terrain mesh, its rim pushed out to meet the hills */
     const pos = new Float32Array(grid.length * 3), nor = new Float32Array(grid.length * 3), idx = new Uint32Array(b.nx * b.nz * 6); let q = 0;
@@ -1351,11 +1423,12 @@ const herd = (() => {
     for (const q of free) if (q.act !== 'dance') { const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz) || 1, ahead = dz > -2 && dz < 13 && Math.abs(dx) < 4.5; if (d < 8 || ahead) { const s = Math.sign(dx) || 1; q.x = c.x + s * R(5.5, 11); q.z = c.z + R(-6, 6); q.act = 'watch'; q.post = [q.x, q.z]; } }
     return add('star', c.x + 7, c.z + 1.5, { act: 'dance', face: 0, seed: 0, solid: false, size: 1.3, coat: '#fffaf0', pied: false, dressed: ['bowler', 'shades'], goal: { x: c.x + 1.05, z: c.z + 1.5 } });
   }
-  /* the welcoming committee on the title screen */
+  /* a guard of honour for the title screen, two lines opening out towards the letters; and the one on top, whom the marquee puts where he belongs */
   function pose(l) {
-    populate.call(api, l); for (let i = goats.length; i--;) if (Math.hypot(goats[i].x, goats[i].z) < 26 && goats[i].role !== 'perch') goats.splice(i, 1);
-    for (const [x, z, yaw, size, more] of [[-1.55, .3, .5, 1, { wear: ['bag'] }], [1.5, .15, -.5, .95, {}], [2.5, -2.2, -.3, 1.1, { wear: ['vest'] }], [-2.6, -2.4, .3, 1.05, {}], [.9, -3.5, 0, 1, { wear: ['vest'] }], [-1, -4, .1, 1.1, {}], [-4.2, -5.5, .4, 1, {}], [4, -5.5, -.4, 1, {}], [-2.2, -7.5, .2, 1, {}], [2.2, -8, -.2, 1.3, { ram: 1 }], [-.95, 1.7, .75, .52, {}], [1.15, 1.9, -.7, .5, {}]]) add(more.ram ? 'ram' : 'gallery', x, z, { yaw, size, act: 'watch', still: true, ...more });
-    [-9, -7, 8, 10, 6, -12, 13].forEach((x, i) => add('graze', x, -14 - i * 4));
+    populate.call(api, l); for (let i = goats.length; i--;) if (!goats[i].huge) goats.splice(i, 1);
+    for (const s of [-1, 1]) for (let i = 0; i < 8; i++) add(i === 5 ? 'ram' : 'gallery', s * (1.75 + i * .74) + (i % 2) * .15, .2 - i * 2.35 - (s > 0 ? .5 : 0), { yaw: s * -.42, size: i === 5 ? 1.35 : .98 + (i * 7 % 3) * .09, act: 'watch', still: true, wear: i === 0 && s < 0 ? ['bag'] : [] });
+    add('gallery', -1.05, 1.9, { yaw: .7, size: .52, act: 'watch', still: true }); add('gallery', 1.3, 2, { yaw: -.65, size: .5, act: 'watch', still: true });
+    add('hero', 0, -25, { act: 'rampant', solid: false, size: 2, coat: '#fffaf0', pied: false, y: 99, dressed: ['crown'] });
   }
 
   const afloat = q => q.act === 'float' || q.act === 'surf' || q.act === 'swim';
@@ -1383,6 +1456,7 @@ const herd = (() => {
       else if (q.act === 'giant') { if (q.cool) { nod = -.5; turn = Math.sin(t * 9) * .1; } else if (q.mood === 'graze') nod = 1.5 + Math.sin(t * .8 + q.seed) * .1; else { look(); turn *= .8; nod = clamp(nod, -.2, .5) + Math.sin(t * .7 + q.seed) * .04; } }
       else if (q.act === 'dj') { const b = t * land.setting.bpm / 60; nod = .12 + Math.abs(Math.sin(b * Math.PI)) * -.34; turn = q.cool ? 0 : Math.sin(b * Math.PI / 4) * .35; hop = Math.abs(Math.sin(b * Math.PI)) * .02 * q.size; q.tilt = Math.sin(b * Math.PI / 2) * .035; }
       else if (q.act === 'swim') { const o = q.orbit, a = q.seed * 2 + t * o.spin; q.x = o.x + Math.cos(a) * o.r; q.z = o.z + Math.sin(a) * o.r; q.y = land.height(q.x, q.z) + o.y + Math.sin(t * .9 + q.seed) * .8; q.yaw = Math.atan2(-Math.sin(a) * o.spin, Math.cos(a) * o.spin); pace = 3.2; q.tilt = Math.sin(t * 1.3 + q.seed) * .2; look(); }
+      else if (q.act === 'rampant') { nod = (q.rear || 0) - .22 + Math.max(0, Math.sin(t * 1.1)) * -.2; turn = Math.sin(t * .8) * .3; }
       else if (q.act === 'proud') { q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(1.5, dt); nod = -.18 + Math.sin(t * 2) * .05; if (q.wait < 0) { q.wait = 4; } }
       else if (q.act === 'charge') { const d = walk(q, eye.at.x, eye.at.z, 9, dt); pace = 9; nod = .75; if (!eye.live || d > 16 || q.wait < 0) { q.act = 'graze'; q.wait = 2; } }
       else if (q.act === 'wait') { const [gx, gz] = q.post || [q.x, q.z], d = Math.hypot(gx - q.x, gz - q.z); if (d > .5) { walk(q, gx, gz, d > 9 ? 9 : 3.5, dt); pace = q.speed; } else { q.yaw += wrap(Math.atan2(dx, dz) - q.yaw) * ease(4, dt); look(); nod += Math.sin(t * 9) * .05; } }
@@ -1411,9 +1485,9 @@ const herd = (() => {
       let pitch = 0; if (d < 70 && q.solid && !afloat(q)) { const s = Math.sin(q.yaw) * .5, k = Math.cos(q.yaw) * .5; pitch = clamp(land.height(q.x - s, q.z - k) - land.height(q.x + s, q.z + k), -.7, .7); }
       const up = q.rear || 0, lift = up ? (.66 - .66 * Math.cos(up) - HIPS[2][1] * Math.sin(up)) * q.size : 0;      // rearing turns about the hind hooves
       M.compose(_p.set(q.x, q.y + (q.hop || 0) + lift, q.z), _q.setFromEuler(_e.set(pitch - up - (q.hop && partying ? .25 : 0), q.yaw + (silly && q.stride > .1 ? Math.sin(q.gait * .5) * .22 : 0), silly && q.stride > .1 ? Math.sin(q.gait) * .13 : q.tilt || 0, 'YXZ')), _s.setScalar(q.size));
-      const far = d > FAR && q.size < 3 && !up; kit[far ? 'farBody' : q.pied ? 'pied' : 'body'].put(M, q.coat);
+      const grand = q.role === 'ram' || q.role === 'hero', far = d > FAR && q.size < 3 && !up; kit[far ? 'farBody' : q.pied ? 'pied' : 'body'].put(M, q.coat);
       H.compose(NECK, _q.setFromEuler(_e.set(q.nod, q.turn, 0, 'YXZ')), _s.setScalar(1)).premultiply(M);
-      H.multiply(L.makeTranslation(0, -.02, 0)); kit[far ? 'farHead' : 'head'].put(H, q.coat); if (!far) kit.face.put(H); if (q.role === 'dj') kit.claws.put(H); else if (!far || q.role === 'ram') kit[q.role === 'ram' ? 'ramHorns' : 'horns'].put(H);
+      H.multiply(L.makeTranslation(0, -.02, 0)); kit[far ? 'farHead' : 'head'].put(H, q.coat); if (!far) kit.face.put(H); if (q.role === 'dj') kit.claws.put(H); else if (!far || grand) kit[grand ? 'ramHorns' : 'horns'].put(H);
       if (d < 80 || q.huge) for (const w of q.wear) kit[w].put(ON_BODY.has(w) ? M : H);
       if (q.act === 'float') kit.float.put(M); else if (q.act === 'surf') kit.board.put(M);
       if (!far) for (let i = 0; i < 4; i++) { let a = Math.sin(q.gait + (i === 0 || i === 3 ? 0 : Math.PI)) * (q.stride || 0); if (up) a = i > 1 ? up + Math.sin(clock.t * ENCORE / 60 * Math.PI + (i === 2 ? 0 : Math.PI)) * .4 : q.carrying ? -.5 : -.55 + Math.sin(clock.t * ENCORE / 60 * Math.PI + i * Math.PI) * .95; else if (q.act === 'dj' && i < 2) a = -1.24 + Math.sin(clock.t * land.setting.bpm / 60 * Math.PI * (i ? 2 : 1)) * .1; else if (q.act === 'swim') a *= 1.8; else if (silly && q.stride > .1) a = i === 0 ? -Math.abs(Math.sin(q.gait * .5)) * 1.9 : i === 3 ? Math.max(0, Math.sin(q.gait * .5 + 1)) * 1.5 : a * .5; kit.leg.put(L.compose(_p.set(HIPS[i][0], .66, HIPS[i][1]), _q.setFromAxisAngle(X, q.act === 'drive' ? -1.1 : a), _s.setScalar(1)).premultiply(M), q.coat); }
@@ -1546,7 +1620,7 @@ const target = new Mesh(new THREE.RingGeometry(.78, 1, 32).rotateX(-Math.PI / 2)
 const trophy = Object.assign(makeTrophy(), { by: null }); trophy.visible = false; scene.add(trophy);
 
 const play = {
-  land: null, hole: HOLES[0], index: 0, strokes: 0, goats: 0, chain: 0, first: true, phase: 'title', kind: 'full', aim: 0, wind: v3(), view: 'title', heading: v3(0, 0, -1),
+  land: null, hole: HOLES[0], index: 0, strokes: 0, goats: 0, chain: 0, first: true, phase: 'title', kind: 'full', aim: 0, wind: v3(), view: 'title', since: 0, heading: v3(0, 0, -1),
   head: { p: v3(), v: v3(), mode: 'rest', dry: v3(), age: 0, spin: v3(), leaf: null }, pellet: { p: v3(), v: v3(), live: false },
 };
 const lieHere = () => play.first ? 'fairway' : play.land.surface(play.head.p.x, play.head.p.z);
@@ -1632,7 +1706,7 @@ const lens = { pos: v3(), look: v3(), at: v3(), to: v3(), cut: true, shake: 0, t
 const side = v3(), dir = v3();
 const sideOn = (away, ahead, up, p) => { const a = play.aim; dir.set(Math.sin(a), 0, -Math.cos(a)); side.set(Math.cos(a), 0, Math.sin(a)); p.copy(golfer.root.position).addScaledVector(side, away).addScaledVector(dir, ahead); p.y += up; };
 const VIEWS = {
-  title(p, l) { const y = play.land.height(0, 0), wide = camera.aspect > 1, low = wide && stage.h <= 520, x = low ? -1.55 : 0; p.set(x + Math.sin(clock.t * .25) * .35, y + 1.55, low ? 4.6 : wide ? 6.2 : 5.7); l.set(x, y + (low ? 1.15 : wide ? 1.35 : camera.aspect > .55 ? .82 : .95), 0); return 3; },
+  title(p, l) { const y = play.land.height(0, 0), f = billing(), k = calm ? 0 : 1 - smooth(0, 3.1, clock.t - play.since), sway = Math.sin(clock.t * .3) * .3; p.set(f.x + sway, y + f.eye - k * .75, f.z + k * 3.4); l.set(f.x + sway * .75, y + f.look + k * 1.5, 0); return 3; },
   aim(p, l) { const h = play.head.p, putt = play.kind === 'putt', d = toPin(), back = putt ? 5.2 : 6.6, a = play.aim; dir.set(Math.sin(a), 0, -Math.cos(a)); side.set(Math.cos(a), 0, Math.sin(a)); p.copy(h).addScaledVector(dir, -back).addScaledVector(side, -.55); p.y = h.y + (putt ? 2.9 : 2.55); l.copy(h).addScaledVector(dir, putt ? Math.min(d * .6, 7) : 10).addScaledVector(side, -.15); l.y = h.y + (putt ? .1 : .95); return 7; },
   follow(p, l) { const h = play.head.p, d = toPin(), near = smooth(26, 8, d) * (play.head.mode === 'roll' ? 1 : .4), g = h.y - play.land.height(h.x, h.z); p.copy(h).addScaledVector(play.heading, -7.2); p.y = h.y + 2.7 + clamp(g * .1, 0, 2.5); const c = play.land.cup, f = play.heading, dx = (c.x - h.x) * near * .35, dz = (c.z - h.z) * near * .35, on = clamp(dx * f.x + dz * f.z, -1, 6), off = clamp(dz * f.x - dx * f.z, -.9, .9); l.set(h.x + f.x * on - f.z * off, h.y + .4, h.z + f.z * on + f.x * off); return 9; },
   snap(p, l) { sideOn(5.9, 1.5, 1.75, p); const g = golfer.root.position, h = play.head.p, k = clamp(Math.hypot(h.x - g.x, h.z - g.z) - 1.2, 0, 2.6) * .42; l.copy(g).addScaledVector(side, .55).addScaledVector(dir, .45 + k); l.y += 1.25; return 9; },
@@ -1697,8 +1771,8 @@ const wipe = async on => { $('wipe').classList.toggle('on', on); await clock.sle
 const MOST = 10;
 const RESULT = d => JOKES.score[Math.max(d, -4)] || JOKES.worse;
 const versus = d => d === 0 ? 'Level par' : `${Math.abs(d)} ${d < 0 ? 'under' : 'over'} par`;
-function tee(index) {
-  const hole = HOLES[index]; Object.assign(play, { index, hole, strokes: 0, goats: 0, chain: 0, first: true, kind: 'full' }); play.land = world.build(hole); play.wind.set(hole.wind ? hole.wind[0] : 0, 0, hole.wind ? -hole.wind[1] : 0);
+function tee(hole) {
+  Object.assign(play, { index: Math.max(0, HOLES.indexOf(hole)), hole, strokes: 0, goats: 0, chain: 0, first: true, kind: 'full' }); play.land = world.build(hole); play.wind.set(hole.wind ? hole.wind[0] : 0, 0, hole.wind ? -hole.wind[1] : 0);
   const b = play.head; b.p.set(0, play.land.height(0, 0) + HEAD, 0); b.dry.copy(b.p); b.mode = 'rest'; b.v.set(0, 0, 0); loose.visible = false; glue(hole.club); golfer.wear(play.land.setting.dress); play.pellet.live = false; trophy.visible = false; trophy.by = null;
 }
 function glue(kind) { for (const k in heads) heads[k].visible = k === kind; Object.values(heads).forEach(m => { golfer.club.mount.add(m); m.position.set(0, .06, 0); m.scale.setScalar(1 / TALL); }); stick.attached = true; stick.kind = kind; }
@@ -1706,7 +1780,7 @@ function unglue() { const m = heads[stick.kind]; m.getWorldPosition(play.head.p)
 
 async function playHole(index) {
   play.phase = 'load'; await wipe(true); $('hud').hidden = false; $('title').hidden = $('card').hidden = true; ui.aiming(false); ui.hush(); $('shout').classList.remove('on');
-  tee(index); herd.populate(play.land); ui.hole(); address(); golfer.snapTo('address'); pill.visible = true; pill.position.set(.02, play.land.height(0, 0) + .12, -.3);
+  tee(HOLES[index]); herd.populate(play.land); ui.hole(); address(); golfer.snapTo('address'); pill.visible = true; pill.position.set(.02, play.land.height(0, 0) + .12, -.3);
   play.phase = 'fly'; look('fly', true); await wipe(false);
   ui.shout(play.hole.name, `${play.hole.place}\nPar ${play.hole.par}, ${Math.round(play.land.length)} yards`, 3.4); await clock.sleep(1.3, true); ui.say(play.hole.repair, 5); await clock.sleep(3.3, true);
   $('shout').classList.remove('on');
@@ -1800,8 +1874,8 @@ async function round() {
 }
 function title() {
   clock.quit(); clock.slow = 1; thumb.id = null; play.phase = 'title'; $('hud').hidden = $('card').hidden = $('prize').hidden = true; $('title').hidden = false; $('wipe').classList.remove('on'); bits.update(99);
-  tee(0); herd.pose(play.land); golfer.root.position.set(0, play.land.height(0, 0), 0); golfer.root.rotation.set(0, 0, 0); golfer.snapTo('lean'); pill.visible = false; look('title', true); if (store.record !== null) { trophy.position.set(.5, play.land.height(.5, .55), .55); trophy.scale.setScalar(.6); trophy.rotation.y = -.2; trophy.visible = true; }      // once won, it lives here
-  const n = store.round.next; $('start').textContent = n > 0 && n < HOLES.length ? `Continue hole ${n + 1}` : 'Tee off'; $('again').hidden = !(n > 0 && n < HOLES.length); $('start').hidden = $('extras').hidden = false; $('status').textContent = store.record ? `Your best round: ${store.record} points. The goats have framed it.` : JOKES.tagline; paintArm();
+  play.since = clock.t; tee(TITLE); herd.pose(play.land); $('title').classList.add('live'); golfer.root.position.set(0, play.land.height(0, 0), 0); golfer.root.rotation.set(0, 0, 0); golfer.snapTo('lean'); pill.visible = false; look('title', true); if (store.record !== null) { trophy.position.set(-.8, play.land.height(-.8, 0), -.05); trophy.scale.setScalar(.72); trophy.rotation.y = .2; trophy.visible = true; }      // once won, it lives here
+  const n = store.round.next; $('start').textContent = n > 0 && n < HOLES.length ? `Continue hole ${n + 1}` : 'Tee off'; $('again').hidden = !(n > 0 && n < HOLES.length); $('start').hidden = $('extras').hidden = false; $('status').textContent = store.record ? `Best round: ${store.record}. The goats framed it.` : JOKES.tagline; paintArm();
 }
 const begin = anew => { sound.wake(); sound.bleat(); if (anew || store.round.next >= HOLES.length) { store.round = fresh(); keep(); } if (store.arm && !arm.on) arm.enable().then(paintArm); round(); };
 $('start').addEventListener('click', () => begin(false)); $('again').addEventListener('click', () => begin(true)); $('leave').addEventListener('click', () => { sound.ui(); title(); });
@@ -1900,7 +1974,7 @@ function advance(real) {
 let then = 0, running = true;
 function frame(now) { if (!running) return; requestAnimationFrame(frame); const real = then ? (now - then) / 1000 : .016; then = now; advance(real); renderer.render(scene, camera); governor(real); }
 document.addEventListener('visibilitychange', () => { then = 0; if (!document.hidden) sound.wake(); }); new ResizeObserver(resize).observe($('game'));
-$('view').addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; $('hud').hidden = true; $('title').hidden = false; $('start').hidden = $('extras').hidden = true; $('status').textContent = 'Your phone needed its graphics back. Reload to carry on from this hole.'; });
+$('view').addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; $('hud').hidden = true; $('title').hidden = false; $('title').classList.remove('live'); $('start').hidden = $('extras').hidden = true; $('status').textContent = 'Your phone needed its graphics back. Reload to carry on from this hole.'; });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => e.preventDefault());
 
 /* the signs are painted once, so give the lettering a moment to arrive */
