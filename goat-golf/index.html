@@ -269,10 +269,10 @@ const HOLES = [
     signs: [[-7, 9, 'Quiet please. Except Geoffrey.'], [15, 40, 'Cream teas: jam first. This is not a discussion.'], [-17, 66, 'Sponsored by the British Goat Society monthly journal. They haven’t been told.'], [-14.5, 77, 'Today: us v The Rabbits. They bring their own holes.']],
     repair: 'Your club is brand new. We gave it a good chew, to be sure.', oops: 'That was the club', lunch: 'Ruling from the committee: the ball was lunch. Play the club head instead. Terribly sorry.',
     heckles: ['That was proper awful, my lover.', 'Oh, hard luck. Well, not luck.', 'The vicar saw that.', 'Jam first. Then swing.'], lost: 'It landed in Mrs Trelawney’s begonias. She’s ever so cross. One extra stroke.', wet: 'It’s in the harbour. A fisherman threw it back for being too small. One extra stroke.' },
-  { name: 'Fore and aft', place: 'Aboard HMS Dreckly, off Falmouth', setting: 'tallship', hull: { bow: 196, stern: -36, beam: 30 }, par: 4, club: 'iron', seed: 23, rise: [[-36, 3.8], [-10, 3], [30, 2.2], [120, 2.2], [196, 4.6]], path: [[0, 0], [-7, 46], [-6, 88], [4, 124], [0, 152]], width: 10, green: [0, 152, 12, 11], cup: [2, -2], tilt: [-.03, .01], wind: [.8, .3], sand: [[16, 141, 4, 4.5], [-15, 132, 4, 5], [5, 58, 3.5, 5]],
+  { name: 'Fore and aft', place: 'Aboard HMS Staith, off Falmouth', setting: 'tallship', hull: { bow: 196, stern: -36, beam: 30 }, par: 4, club: 'iron', seed: 23, rise: [[-36, 3.8], [-10, 3], [30, 2.2], [120, 2.2], [196, 4.6]], path: [[0, 0], [-7, 46], [-6, 88], [4, 124], [0, 152]], width: 10, green: [0, 152, 12, 11], cup: [2, -2], tilt: [-.03, .01], wind: [.8, .3], sand: [[16, 141, 4, 4.5], [-15, 132, 4, 5], [5, 58, 3.5, 5]],
     landmarks: [['foremast', 0, 177, 0], ['mainmast', 3, 84, 0], ['mast', 27, 50, -.45], ['mast', -27, 50, .45], ['mast', 26.5, 116, -.45], ['mast', -26.5, 116, .45], ['cabin', 0, -28, 3.14159], ['helm', -14.5, 21, 3.14159], ['lifeboat', -21.5, 46, .35], ['plank', -25.3, 5, -1.5708]], show: 'regatta',
     traffic: [['dinghy', 5.4, .3], ['dinghy', -4.8, .75], ['paperboat', 7.5, .8], ['dinghy', 9, .95], ['paperboat', -6.6, .4], ['dinghy', -10, .9]], herd: { ram: 1, float: 10 },
-    signs: [[7, 10, 'Welcome aboard HMS Dreckly. We’ll get there. Dreckly.'], [-15.5, 38, 'Lifeboat. Goats and children first. Golfers: there’s a list.'], [12, 72, 'Crow’s nest. No crows. One goat.'], [16, 114, 'The Rabbits ahead. It’s a Watership. It’s going down.']],
+    signs: [[7, 10, 'Welcome aboard HMS Staith. We’ll get there. Dreckly.'], [-15.5, 38, 'Lifeboat. Goats and children first. Golfers: there’s a list.'], [12, 72, 'Crow’s nest. No crows. One goat.'], [16, 114, 'The Rabbits ahead. It’s a Watership. It’s going down.']],
     repair: 'The bosun lashed your club together with rope. He’s a goat, so he ate most of the rope.', oops: 'Shiver me irons!', lunch: 'The ship’s cat ate the ball. The ship’s cat is a goat.',
     heckles: ['Worse things happen at sea. We are at sea. That was one of them.', 'That went to port. We’re out of port. The captain drank it.', 'I’ve seen better swings on a hammock.', 'Hard to starboard! No, the other starboard!', 'I’ve written a shanty about that shot. It’s nine minutes long.', 'You’ve the sea legs of a deckchair.'], sandy: 'You’re in the pilchards. Breathe through your mouth.', wet: 'Club overboard! The captain saluted it. One extra stroke.', lost: 'The Rabbits fished it out and fired it back. One extra stroke.' },
   { name: 'Pier pressure', place: 'Newquay, forty foot down. Your host: DJ Clawhammer.', setting: 'seabed', par: 3, club: 'wedge', seed: 37, path: [[0, 0], [0, 100]], width: 16, green: [0, 101, 14, 12], cup: [-3, 1], tilt: [.02, -.015], wind: [.7, .1], sand: [[-19, 100, 5, 7], [9, 62, 5, 5], [-8, 44, 5, 4]],
@@ -963,14 +963,14 @@ const SHOWS = {
       last = f;
     };
   },
-  /* HMS Dreckly under way: sails that breathe, gulls, and The Rabbits having a pop from the horizon */
+  /* HMS Staith under way: sails that breathe, gulls, and The Rabbits having a pop from the horizon */
   regatta(root, land) {
     /* every sail is the same square yard of canvas, stretched to the size the survey gave it */
     const canvas = new THREE.PlaneGeometry(1, 1, 12, 8), P = canvas.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setXYZ(i, x * (1 - (y + .5) * .1), y + Math.cos(x * Math.PI) * (y < 0 ? .18 * -y : 0), -Math.cos(x * Math.PI) * Math.cos(y * Math.PI)); } canvas.computeVertexNormals();
     const RED = '#c9382c', plain = g => { g.fillStyle = '#f6ecd2'; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(120,96,50,.18)'; for (let i = 1; i < 6; i++) g.fillRect(i * 85, 0, 3, 256); };
     const stripes = ink => g => { plain(g); g.fillStyle = ink; for (let i = 0; i < 4; i++) g.fillRect(i * 128 + 32, 0, 64, 256); }, name = (text, size) => g => { plain(g); g.fillStyle = NAVY; g.font = `800 ${size}px "Grenze Gotisch", Luminari, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 128, 470); };
     const PATTERN = {
-      name: name('Dreckly', 160), red: stripes(RED), blue: stripes('#2f6fa8'),
+      name: name('Staith', 180), red: stripes(RED), blue: stripes('#2f6fa8'),
       crest(g) {                                           // a goat, rampant about something
         g.fillStyle = RED; g.fillRect(0, 0, 512, 256); g.fillStyle = '#f6ecd2'; const oval = (x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); };
         oval(256, 128, 34, 58); oval(256, 178, 23, 24); for (const s of [-1, 1]) { oval(256 + s * 58, 104, 34, 13, s * .35); g.beginPath(); g.moveTo(256 + s * 10, 82); g.quadraticCurveTo(256 + s * 26, 18, 256 + s * 98, 26); g.quadraticCurveTo(256 + s * 48, 44, 256 + s * 32, 92); g.fill(); } g.beginPath(); g.moveTo(240, 192); g.lineTo(272, 192); g.lineTo(256, 242); g.fill();
@@ -989,7 +989,7 @@ const SHOWS = {
     };
     const flags = [[name('Watership', 120), 14.5, 27, 11], [jolly, 26.5, 22, 11]].map(([paint, y, w, h]) => { const m = new Mesh(new THREE.PlaneGeometry(w, h), cloth(paint)); m.userData.own = true; m.position.set(1, y, 1.2); return m; }), crew = new Mesh(sculpt([...bunny(-19, 1, 3, '#b9a184'), ...bunny(-6, 3.5, 2.6, '#e9e2d6'), ...bunny(7, 3.5, 3.1, '#8f8378'), ...bunny(20, 1, 2.8, '#a5825c')]), CLAY); crew.position.y = 5.8;
     rival.add(new Mesh(hull, CLAY), crew, ...flags); root.add(rival);
-    const plate = new Mesh(new THREE.PlaneGeometry(3.6, 1.28), new THREE.MeshBasicMaterial({ map: posterTexture('HMS Dreckly', '#e6b422', NAVY) })), cabin = land.landmarks.find(l => l.kind === 'cabin'); plate.userData.own = true; plate.position.set(cabin.x, cabin.y + 4.3, cabin.z - 2.75); plate.rotation.y = cabin.turn; root.add(plate);
+    const plate = new Mesh(new THREE.PlaneGeometry(3.6, 1.28), new THREE.MeshBasicMaterial({ map: posterTexture('HMS Staith', '#e6b422', NAVY) })), cabin = land.landmarks.find(l => l.kind === 'cabin'); plate.userData.own = true; plate.position.set(cabin.x, cabin.y + 4.3, cabin.z - 2.75); plate.rotation.y = cabin.turn; root.add(plate);
     let reload = 5, shot = null;
     return (dt, t) => {
       for (const [f, list] of lofts) { f.clear(); for (const s of list) f.put(_m.compose(_p.set(s.x, s.y + s.high / 2, s.z), _q.setFromAxisAngle(UP, s.yaw), _s.set(s.half * 2, s.high, s.half * (.24 + Math.sin(t * 1.1 + s.x + s.y) * .035)))); f.done(); }
